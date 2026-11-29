@@ -694,6 +694,9 @@ impl TxBuilder {
 pub struct BumpFeeTxBuilder {
     txid: Arc<Txid>,
     fee_rate: Arc<FeeRate>,
+    recipients: Option<Vec<(BdkScriptBuf, BdkAmount)>>,
+    unspendable: Vec<BdkOutPoint>,
+    drain_to: Option<BdkScriptBuf>,
     sequence: Option<u32>,
     current_height: Option<u32>,
     locktime: Option<LockTime>,
@@ -710,6 +713,9 @@ impl BumpFeeTxBuilder {
         BumpFeeTxBuilder {
             txid,
             fee_rate,
+            recipients: None,
+            unspendable: Vec::new(),
+            drain_to: None,
             sequence: None,
             current_height: None,
             locktime: None,
@@ -718,6 +724,39 @@ impl BumpFeeTxBuilder {
             sighash: None,
             ordering: TxOrdering::Shuffle,
         }
+    }
+
+    /// Replace the original transaction's recipients with a new list.
+    ///
+    /// With an empty list and `drain_to`, the fee comes out of the drain output: the way to
+    /// bump a transaction that sent everything to one address.
+    pub fn set_recipients(&self, recipients: Vec<ScriptAmount>) -> Arc<Self> {
+        let recipients = recipients
+            .iter()
+            .map(|script_amount| (script_amount.script.0.clone(), script_amount.amount.0))
+            .collect();
+        Arc::new(BumpFeeTxBuilder {
+            recipients: Some(recipients),
+            ..self.clone()
+        })
+    }
+
+    /// Replace the internal list of unspendable utxos with a new list.
+    ///
+    /// Coin selection may add inputs when the change cannot pay the higher fee; it never adds these.
+    pub fn unspendable(&self, unspendable: Vec<OutPoint>) -> Arc<Self> {
+        Arc::new(BumpFeeTxBuilder {
+            unspendable: unspendable.into_iter().map(BdkOutPoint::from).collect(),
+            ..self.clone()
+        })
+    }
+
+    /// Sets the address to drain excess coins to. See `TxBuilder::drain_to`.
+    pub fn drain_to(&self, script: &Script) -> Arc<Self> {
+        Arc::new(BumpFeeTxBuilder {
+            drain_to: Some(script.0.clone()),
+            ..self.clone()
+        })
     }
 
     /// Set an exact `nSequence` value.
@@ -819,6 +858,15 @@ impl BumpFeeTxBuilder {
             .build_fee_bump(self.txid.0)
             .map_err(CreateTxError::from)?;
         tx_builder.fee_rate(self.fee_rate.0);
+        if let Some(recipients) = &self.recipients {
+            tx_builder.set_recipients(recipients.clone());
+        }
+        if !self.unspendable.is_empty() {
+            tx_builder.unspendable(self.unspendable.clone());
+        }
+        if let Some(script) = &self.drain_to {
+            tx_builder.drain_to(script.clone());
+        }
         if let Some(sequence) = self.sequence {
             tx_builder.set_exact_sequence(Sequence(sequence));
         }

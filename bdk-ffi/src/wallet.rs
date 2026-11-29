@@ -14,15 +14,20 @@ use crate::types::{
     SyncRequestBuilder, UnconfirmedTx, Update, WalletEvent, WalletKeychain,
 };
 
+use bdk_wallet::bitcoin::absolute::LOCK_TIME_THRESHOLD;
 use bdk_wallet::bitcoin::Network;
+use bdk_wallet::bitcoin::{
+    Amount as BdkAmount, OutPoint as BdkOutPoint, Transaction as BdkTransaction,
+};
 use bdk_wallet::keys::KeyMap;
 #[allow(deprecated)]
 use bdk_wallet::signer::SignOptions as BdkSignOptions;
 use bdk_wallet::{
     CreateParams as BdkCreateParams, LoadParams as BdkLoadParams, PersistedWallet,
-    Wallet as BdkWallet,
+    Update as BdkUpdate, Wallet as BdkWallet,
 };
 
+use std::collections::HashSet;
 use std::ops::DerefMut;
 use std::sync::{Arc, Mutex, MutexGuard};
 
@@ -532,8 +537,14 @@ impl Wallet {
     ///
     /// After applying updates you should persist the staged wallet changes. For an example of how
     /// to persist staged wallet changes see [`Wallet::reveal_next_address`].
+    ///
+    /// Refused with `CannotConnectError::ImpossibleData`, before anything is applied, when the
+    /// update holds what no valid chain can: BDK trusts its data source, and values beyond the
+    /// money supply end in an arithmetic panic, which is stored and repeats at every start.
     pub fn apply_update(&self, update: Arc<Update>) -> Result<(), CannotConnectError> {
-        self.get_wallet()
+        let mut wallet = self.get_wallet();
+        impossible_update(&wallet, &update.0)?;
+        wallet
             .apply_update(update.0.clone())
             .map_err(CannotConnectError::from)
     }
@@ -999,5 +1010,97 @@ impl Wallet {
 impl Wallet {
     pub(crate) fn get_wallet(&self) -> MutexGuard<'_, PersistedWallet<PersistenceType>> {
         self.inner_mutex.lock().expect("wallet")
+    }
+}
+
+/// Why this transaction cannot exist: Knots' CheckTransaction, bad-txns-txouttotal-toolarge.
+fn impossible_transaction(tx: &BdkTransaction) -> Option<String> {
+    let total = tx
+        .output
+        .iter()
+        .try_fold(0u64, |sum, out| sum.checked_add(out.value.to_sat()));
+    match total {
+        Some(sats) if sats <= BdkAmount::MAX_MONEY.to_sat() => None,
+        _ => Some(format!("{} pays more than all coins", tx.compute_txid())),
+    }
+}
+
+fn impossible_update(wallet: &BdkWallet, update: &BdkUpdate) -> Result<(), CannotConnectError> {
+    let refuse = |reason: String| Err(CannotConnectError::ImpossibleData { reason });
+    if let Some(reason) = update.tx_update.txs.iter().find_map(|tx| impossible_transaction(tx)) {
+        return refuse(reason);
+    }
+    if update.tx_update.txouts.values().any(|out| out.value > BdkAmount::MAX_MONEY) {
+        return refuse("an output above all coins".to_string());
+    }
+    // A height from here on reads as a timestamp, and building a transaction panics on it.
+    if let Some(tip) = update.chain.as_ref().map(|chain| chain.height()) {
+        if tip >= LOCK_TIME_THRESHOLD {
+            return refuse(format!("tip at height {tip}"));
+        }
+    }
+    // Each transaction may be possible and the sum still not: many of them, each paying all
+    // the coins there are. Outputs the update itself spends are left out, since a wallet can
+    // have moved the same coins many times.
+    let spent: HashSet<_> = update
+        .tx_update
+        .txs
+        .iter()
+        .flat_map(|tx| tx.input.iter().map(|input| input.previous_output))
+        .collect();
+    let mut total = wallet
+        .list_unspent()
+        .fold(0u64, |sum, coin| sum.saturating_add(coin.txout.value.to_sat()));
+    for tx in &update.tx_update.txs {
+        let txid = tx.compute_txid();
+        if wallet.get_tx(txid).is_some() {
+            continue;
+        }
+        for (vout, out) in tx.output.iter().enumerate() {
+            let outpoint = BdkOutPoint::new(txid, vout as u32);
+            if !spent.contains(&outpoint) && wallet.is_mine(out.script_pubkey.clone()) {
+                total = total.saturating_add(out.value.to_sat());
+            }
+        }
+    }
+    if total > BdkAmount::MAX_MONEY.to_sat() {
+        return refuse("a balance above all coins".to_string());
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod impossible_tests {
+    use super::*;
+    use bdk_wallet::bitcoin::{absolute, transaction, ScriptBuf, TxOut};
+
+    fn paying(values: &[u64]) -> BdkTransaction {
+        BdkTransaction {
+            version: transaction::Version::TWO,
+            lock_time: absolute::LockTime::ZERO,
+            input: vec![],
+            output: values
+                .iter()
+                .map(|&sats| TxOut {
+                    value: BdkAmount::from_sat(sats),
+                    script_pubkey: ScriptBuf::new(),
+                })
+                .collect(),
+        }
+    }
+
+    #[test]
+    fn all_the_coins_are_possible_and_one_sat_more_is_not() {
+        let all = BdkAmount::MAX_MONEY.to_sat();
+        assert_eq!(impossible_transaction(&paying(&[all])), None);
+        assert_eq!(impossible_transaction(&paying(&[all - 1, 1])), None);
+        assert!(impossible_transaction(&paying(&[all + 1])).is_some());
+        assert!(impossible_transaction(&paying(&[all, 1])).is_some());
+    }
+
+    #[test]
+    fn outputs_that_overflow_their_sum_are_impossible() {
+        assert!(impossible_transaction(&paying(&[1 << 63, 1 << 63])).is_some());
+        assert!(impossible_transaction(&paying(&[u64::MAX])).is_some());
     }
 }

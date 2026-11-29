@@ -4,6 +4,9 @@ version = "3.2.0-alpha.0"
 homepage = "https://bitcoindevkit.org"
 repository = "https://github.com/bitcoindevkit/bdk"
 edition = "2018"
+# Resolver 2: features asked for by build and dev dependencies (uniffi "build",
+# "bindgen-tests") stay out of the library the app links.
+resolver = "2"
 license = "MIT OR Apache-2.0"
 
 [lib]
@@ -13,14 +16,25 @@ name = "bdkffi"
 [[bin]]
 name = "uniffi-bindgen"
 path = "uniffi-bindgen.rs"
+required-features = ["bindgen"]
+
+[features]
+# Both on by default, as upstream. Kinglet's build turns them off: it only talks to an
+# Electrum server, so it leaves out the Esplora (HTTPS) and compact block filter (P2P) clients.
+default = ["esplora", "kyoto"]
+esplora = ["dep:bdk_esplora"]
+kyoto = ["dep:bdk_kyoto"]
+# The uniffi-bindgen binary only: its command line, code generator and uniffi.toml lookup
+# (cargo-metadata) stay out of the library. Run it with --features bindgen.
+bindgen = ["uniffi/cli", "uniffi/cargo-metadata"]
 
 [dependencies]
 bdk_wallet = { version = "=3.1.0", features = ["all-keys", "keys-bip39", "rusqlite"] }
-bdk_esplora = { version = "0.22.2", default-features = false, features = ["std", "blocking", "blocking-https-rustls"] }
+bdk_esplora = { version = "0.22.2", default-features = false, features = ["std", "blocking", "blocking-https-rustls"], optional = true }
 bdk_electrum = { version = "0.24.0", default-features = false, features = ["use-rustls-ring"] }
-bdk_kyoto = { version = "0.17.1" }
+bdk_kyoto = { version = "0.17.1", optional = true }
 
-uniffi = { version = "=0.31.2", features = ["cli"]}
+uniffi = { version = "=0.31.2", default-features = false }
 thiserror = "2.0.17"
 
 [build-dependencies]
@@ -37,3 +51,12 @@ lto = true          # Enable Link Time Optimization
 codegen-units = 1   # Reduce number of codegen units to increase optimizations.
 panic = "abort"     # Abort on panic
 strip = "debuginfo" # Partially strip symbols from binary
+
+[patch.crates-io]
+# The BLAKE2b forks, pinned by commit so a build from a fresh clone is the same build.
+# privkeyio's 164 byte header fork plus unified sighash.
+bitcoin = { git = "https://github.com/kingletwallet/xbt-rust-bitcoin", rev = "23b96530b3469562f505ba6cad44972ca9f1882f" }
+# Interpreter verifies unified sighash signatures.
+miniscript = { git = "https://github.com/kingletwallet/xbt-rust-miniscript", rev = "d3a127551750338e31680426b8184ea92099852a" }
+# Adds ConfigBuilder::ca_certificate (TLS pinning to a private CA), and links only ring.
+electrum-client = { git = "https://github.com/kingletwallet/xbt-rust-electrum-client", rev = "21fe2edc3a755bad692fa493a5bada6e1c7f4230" }

@@ -35,7 +35,9 @@ let package = Package(
             name: "BitcoinDevKitTests",
             dependencies: ["BitcoinDevKit"],
             resources: [
-                .copy("Resources/pre_existing_wallet_persistence_test.sqlite")
+                .copy("Resources/pre_existing_wallet_persistence_test.sqlite"),
+                .copy("Resources/psbt-korpus.json"),
+                .copy("Resources/psbt-korpus-red.json")
             ]
         ),
     ]

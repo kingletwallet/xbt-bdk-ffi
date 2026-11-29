@@ -1,6 +1,10 @@
+// Several helpers here only serve the Esplora tests.
+#![cfg_attr(not(feature = "esplora"), allow(unused_imports, dead_code))]
+
 use crate::bitcoin::{Amount, Input, Network, NetworkKind, OutPoint, Script, Transaction, TxOut};
 use crate::descriptor::Descriptor;
 use crate::error::{AddForeignUtxoError, SighashParseError};
+#[cfg(feature = "esplora")]
 use crate::esplora::EsploraClient;
 use crate::store::Persister;
 use crate::tx_builder::TxBuilder;
@@ -24,6 +28,7 @@ impl FullScanScriptInspector for FullScanInspector {
 
 #[test]
 #[ignore = "requires live MutinyNet Esplora access"]
+#[cfg(feature = "esplora")]
 fn test_policy_path() {
     let wallet = create_and_sync_wallet();
     let address = wallet
@@ -62,6 +67,7 @@ fn test_policy_path() {
     }
 }
 
+#[cfg(feature = "esplora")]
 fn create_and_sync_wallet() -> Wallet {
     let external_descriptor = format!(
         "wsh(thresh(2,pk({}/0/*),sj:and_v(v:pk({}/0/*),n:older(6)),snj:and_v(v:pk({}/0/*),after(630000))))",
@@ -98,6 +104,7 @@ fn create_and_sync_wallet() -> Wallet {
 
 #[test]
 #[ignore = "requires live MutinyNet Esplora access"]
+#[cfg(feature = "esplora")]
 fn test_only_witness_utxo_with_finish() {
     let wallet = create_and_sync_wallet();
 
@@ -212,6 +219,7 @@ fn test_sighash_invalid_string_returns_error() {
 
 #[test]
 #[ignore = "requires live MutinyNet Esplora access"]
+#[cfg(feature = "esplora")]
 fn test_sighash_sets_psbt_input_sighash_type() {
     let wallet = create_and_sync_wallet();
     let utxos = wallet.list_unspent();
@@ -395,6 +403,7 @@ fn test_add_foreign_utxo_validates_non_witness_utxo_when_witness_utxo_is_present
 
 #[test]
 #[ignore = "requires live MutinyNet Esplora access"]
+#[cfg(feature = "esplora")]
 fn test_add_foreign_utxo_with_witness_utxo_succeeds() {
     let wallet = create_and_sync_wallet();
     let address = wallet
@@ -474,6 +483,7 @@ fn test_add_foreign_utxo_with_witness_utxo_succeeds() {
 
 #[test]
 #[ignore = "requires live MutinyNet Esplora access"]
+#[cfg(feature = "esplora")]
 fn test_add_multiple_foreign_utxos_and_finish() {
     let wallet = create_and_sync_wallet();
     let address = wallet
@@ -597,6 +607,7 @@ fn test_add_multiple_foreign_utxos_and_finish() {
 
 #[test]
 #[ignore = "requires live MutinyNet Esplora access"]
+#[cfg(feature = "esplora")]
 fn test_combined_only_witness_utxo_and_foreign_utxo_with_finish() {
     let wallet = create_and_sync_wallet();
     let address = wallet

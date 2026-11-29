@@ -1,9 +1,11 @@
 use crate::bitcoin::Psbt;
 use crate::error::{
     Bip32Error, Bip39Error, CannotConnectError, DescriptorError, DescriptorKeyError, ElectrumError,
-    EsploraError, ExtractTxError, PsbtError, PsbtParseError, RequestBuilderError, SignerError,
+    ExtractTxError, PsbtError, PsbtParseError, RequestBuilderError, SignerError,
     TransactionError, TxidParseError,
 };
+#[cfg(feature = "esplora")]
+use crate::error::EsploraError;
 
 use bdk_wallet::bitcoin::{
     absolute, transaction, Amount as BdkAmount, Psbt as BdkPsbt, ScriptBuf as BdkScriptBuf,
@@ -260,8 +262,10 @@ fn test_error_electrum_client() {
             "missing domain while it was explicitly asked to validate it",
         ),
         (
-            ElectrumError::AllAttemptsErrored,
-            "made one or multiple attempts, all errored",
+            ElectrumError::AllAttemptsErrored {
+                error_message: "Connection reset by peer (os error 54)".to_string(),
+            },
+            "made one or multiple attempts, all errored: Connection reset by peer (os error 54)",
         ),
         (
             ElectrumError::SharedIOError {
@@ -291,6 +295,7 @@ fn test_error_electrum_client() {
 }
 
 #[test]
+#[cfg(feature = "esplora")]
 fn test_error_esplora() {
     let cases = vec![
         (

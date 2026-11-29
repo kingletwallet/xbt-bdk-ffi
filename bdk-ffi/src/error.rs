@@ -1,12 +1,14 @@
 use crate::OutPoint;
 
 use bdk_electrum::electrum_client::Error as BdkElectrumError;
+#[cfg(feature = "esplora")]
 use bdk_esplora::esplora_client::Error as BdkEsploraError;
 use bdk_wallet::bitcoin::address::ParseError as BdkParseError;
 use bdk_wallet::bitcoin::address::{FromScriptError as BdkFromScriptError, ParseError};
 use bdk_wallet::bitcoin::amount::ParseAmountError as BdkParseAmountError;
 use bdk_wallet::bitcoin::bip32::Error as BdkBip32Error;
 use bdk_wallet::bitcoin::consensus::encode::Error as BdkEncodeError;
+#[cfg(feature = "esplora")]
 use bdk_wallet::bitcoin::hashes::hex::HexToArrayError as BdkHexToArrayError;
 use bdk_wallet::bitcoin::hex::DisplayHex;
 use bdk_wallet::bitcoin::psbt::Error as BdkPsbtError;
@@ -173,8 +175,13 @@ pub enum CalculateFeeError {
 pub enum CannotConnectError {
     #[error("cannot include height: {height}")]
     Include { height: u32 },
+
+    /// The update holds what no valid chain can: nothing of it was applied.
+    #[error("impossible data: {reason}")]
+    ImpossibleData { reason: String },
 }
 
+#[cfg(feature = "kyoto")]
 #[derive(Debug, thiserror::Error, uniffi::Error)]
 #[uniffi::export(Debug, Display)]
 pub enum CbfError {
@@ -360,8 +367,9 @@ pub enum ElectrumError {
     #[error("missing domain while it was explicitly asked to validate it")]
     MissingDomain,
 
-    #[error("made one or multiple attempts, all errored")]
-    AllAttemptsErrored,
+    /// `error_message` lists each attempt's cause, joined by "; ".
+    #[error("made one or multiple attempts, all errored: {error_message}")]
+    AllAttemptsErrored { error_message: String },
 
     #[error("{error_message}")]
     SharedIOError { error_message: String },
@@ -379,6 +387,7 @@ pub enum ElectrumError {
     RequestAlreadyConsumed,
 }
 
+#[cfg(feature = "esplora")]
 #[derive(Debug, thiserror::Error, uniffi::Error)]
 #[uniffi::export(Debug, Display)]
 pub enum EsploraError {
@@ -947,7 +956,13 @@ impl From<BdkElectrumError> for ElectrumError {
                 ElectrumError::InvalidDNSNameError { domain }
             }
             BdkElectrumError::MissingDomain => ElectrumError::MissingDomain,
-            BdkElectrumError::AllAttemptsErrored(_) => ElectrumError::AllAttemptsErrored,
+            BdkElectrumError::AllAttemptsErrored(errors) => ElectrumError::AllAttemptsErrored {
+                error_message: errors
+                    .iter()
+                    .map(|e| e.to_string())
+                    .collect::<Vec<_>>()
+                    .join("; "),
+            },
             BdkElectrumError::SharedIOError(e) => ElectrumError::SharedIOError {
                 error_message: e.to_string(),
             },
@@ -1254,6 +1269,7 @@ impl From<BdkBip32Error> for DescriptorKeyError {
     }
 }
 
+#[cfg(feature = "esplora")]
 impl From<BdkEsploraError> for EsploraError {
     fn from(error: BdkEsploraError) -> Self {
         match error {
@@ -1295,6 +1311,7 @@ impl From<BdkEsploraError> for EsploraError {
     }
 }
 
+#[cfg(feature = "esplora")]
 impl From<Box<BdkEsploraError>> for EsploraError {
     fn from(error: Box<BdkEsploraError>) -> Self {
         match *error {
@@ -1336,6 +1353,7 @@ impl From<Box<BdkEsploraError>> for EsploraError {
     }
 }
 
+#[cfg(feature = "esplora")]
 impl From<BdkHexToArrayError> for EsploraError {
     fn from(error: BdkHexToArrayError) -> Self {
         EsploraError::Parsing {
@@ -1728,6 +1746,7 @@ impl From<BdkEncodeError> for TransactionError {
     }
 }
 
+#[cfg(feature = "kyoto")]
 impl From<bdk_kyoto::bip157::ClientError> for CbfError {
     fn from(_value: bdk_kyoto::bip157::ClientError) -> Self {
         CbfError::NodeStopped

@@ -1,0 +1,429 @@
+{
+ "format": "blake-psbt-korpus/1",
+ "description": "PSBT:er signerade med SIGHASH_ALL|SIGHASH_UNIFIED (0x21), äkta och manipulerade. Ett bibliotek klarar ett fall om det godtar exakt de fall som har expect=accept, och för dem ger transaktionen tx_hex.",
+ "chain": "regtest",
+ "oracle": {
+  "software": "/Satoshi:29.4.2/Knots:20260508/",
+  "blake2b_activation_height": 20,
+  "rule": "godtas = finalizepsbt complete och testmempoolaccept allowed",
+  "tip_height": 129,
+  "tip_hash": "74b27b051692043b06cb4c58f399227b41c05ae4d85701f639ef029833066924"
+ },
+ "source": "blake-fas03/run-<typ>.log (finalize.cpp), äkta PSBT ur blake-fas03/psbt/<typ>-signed.psbt",
+ "wallets": {
+  "wpkh": {
+   "xfp": "1b5bd99b",
+   "xpub": "tpubDCSzYB6BmNuEqm7kcViDS1PVCt1m1PedYexymNNZ2HRLxEGr3PNeZ8neH6YbJ2x41zme8VTTo66hK3cTT2eEHZGzGADuT93QeNHEy8bGqGH",
+   "path": "m/84h/1h/0h"
+  },
+  "sh-wpkh": {
+   "xfp": "1b5bd99b",
+   "xpub": "tpubDDjfHjxHCUtrvSAXqyKnbEfHnnMWT7obPYrursctsCptYdgTtUTn81aN3ndDH53ZrHjMBnuR9wn87hP3H77JxpAahXvqKEC3dgpKSUgFWZe",
+   "path": "m/49h/1h/0h"
+  },
+  "pkh": {
+   "xfp": "1b5bd99b",
+   "xpub": "tpubDCVh5fVNiA5KegGFDAfqbFzAHu5q89jvn3hvJ55KFSkDjSAo94bcVnoFMKkiRifyjXKKvPJkjko9KmwEi7Pv1svnNr87q9CFTyVQrMcEwi6",
+   "path": "m/44h/1h/0h"
+  },
+  "tr": {
+   "xfp": "1b5bd99b",
+   "xpub": "tpubDCmzXk69AKzZApN2WzXCG9iFarSGJPzztzqD94mB64LbDVMpCgZidQGL5BoJrXPQTKRNRoq19WgCFAVzaRc17zuSLFFVnpR7XyWQgLop97o",
+   "path": "m/86h/1h/0h"
+  }
+ },
+ "cases": [
+  {
+   "id": "wpkh-1",
+   "type": "wpkh",
+   "name": "äkta, som Knots signerade den",
+   "expect": "accept",
+   "psbt": "cHNidP8BAHQCAAAAAb4r11Gn37EBdMMjtrb9mU/wCLuImKI1M6eNJAhxq56TAQAAAAD9////AoDw+gIAAAAAFgAU6+aV33dB3ngYLMFI6eA8jX/agHtg7/oCAAAAABl2qRR4RoOIML5QbMv31YMGQI4NFmSQlIisAAAAAAABAN4CAAAAAbEFZj7hjyWqW/1hUyXAWPnXODW3IMC09Pbx3KNYT79mAAAAAGpHMEQCIDnoiSWQyPT42v2+Am0F3XF3UUhPa+StesGYsuvQphOhAiBOR40MvX7xZv/6YAxXtJoYEE4084W5xv8Q5seex5VulyEhA9nMEGq7Kv06lEy1A5j4IK7h657LPLaD/2YUg2Goscwn/f///wJUCBAkAQAAABl2qRSbIJCe0UuCnciglnGMvVyqzSGKVIisAOH1BQAAAAAWABS4raFr/M3Bho+wp0D04HAzR7fbpX0AAAABAR8A4fUFAAAAABYAFLitoWv8zcGGj7CnQPTgcDNHt9ulIgICV9iaK6HqRh7Isum7m8Y8IdGRuwGnVL2Dc0JpTPf3RkFHMEQCIAaz5+M+mfiij5epi1JVfMQykI8Qvui/T+DLcssayK7UAiA2Xg79gjRmrUIxV3h4Bas92meMm3p/xSJgG1oB9/mTLSEBAwQhAAAAIgYCV9iaK6HqRh7Isum7m8Y8IdGRuwGnVL2Dc0JpTPf3RkEYG1vZm1QAAIABAACAAAAAgAAAAAAAAAAAAAAiAgMyYy6b5oflPDl1Uy3m4XnD8sGpQmEhNDSOts8GuaA3+BgbW9mbLAAAgAEAAIAAAACAAQAAAAAAAAAA",
+   "knots": {
+    "finalize_complete": true,
+    "mempool_allowed": true,
+    "reject_reason": null
+   },
+   "tx_hex": "02000000000101be2bd751a7dfb10174c323b6b6fd994ff008bb8898a23533a78d240871ab9e930100000000fdffffff0280f0fa0200000000160014ebe695df7741de78182cc148e9e03c8d7fda807b60effa02000000001976a9147846838830be506ccbf7d58306408e0d1664909488ac02473044022006b3e7e33e99f8a28f97a98b52557cc432908f10bee8bf4fe0cb72cb1ac8aed40220365e0efd823466ad423157787805ab3dda678c9b7a7fc522601b5a01f7f9932d21210257d89a2ba1ea461ec8b2e9bb9bc63c21d191bb01a754bd837342694cf7f7464100000000"
+  },
+  {
+   "id": "wpkh-2",
+   "type": "wpkh",
+   "name": "output 0 en satoshi högre",
+   "expect": "reject",
+   "psbt": "cHNidP8BAHQCAAAAAb4r11Gn37EBdMMjtrb9mU/wCLuImKI1M6eNJAhxq56TAQAAAAD9////AoHw+gIAAAAAFgAU6+aV33dB3ngYLMFI6eA8jX/agHtg7/oCAAAAABl2qRR4RoOIML5QbMv31YMGQI4NFmSQlIisAAAAAAABAN4CAAAAAbEFZj7hjyWqW/1hUyXAWPnXODW3IMC09Pbx3KNYT79mAAAAAGpHMEQCIDnoiSWQyPT42v2+Am0F3XF3UUhPa+StesGYsuvQphOhAiBOR40MvX7xZv/6YAxXtJoYEE4084W5xv8Q5seex5VulyEhA9nMEGq7Kv06lEy1A5j4IK7h657LPLaD/2YUg2Goscwn/f///wJUCBAkAQAAABl2qRSbIJCe0UuCnciglnGMvVyqzSGKVIisAOH1BQAAAAAWABS4raFr/M3Bho+wp0D04HAzR7fbpX0AAAABAR8A4fUFAAAAABYAFLitoWv8zcGGj7CnQPTgcDNHt9ulIgICV9iaK6HqRh7Isum7m8Y8IdGRuwGnVL2Dc0JpTPf3RkFHMEQCIAaz5+M+mfiij5epi1JVfMQykI8Qvui/T+DLcssayK7UAiA2Xg79gjRmrUIxV3h4Bas92meMm3p/xSJgG1oB9/mTLSEBAwQhAAAAIgYCV9iaK6HqRh7Isum7m8Y8IdGRuwGnVL2Dc0JpTPf3RkEYG1vZm1QAAIABAACAAAAAgAAAAAAAAAAAAAAiAgMyYy6b5oflPDl1Uy3m4XnD8sGpQmEhNDSOts8GuaA3+BgbW9mbLAAAgAEAAIAAAACAAQAAAAAAAAAA",
+   "knots": {
+    "finalize_complete": false,
+    "mempool_allowed": false,
+    "reject_reason": "finalizepsbt: inte complete"
+   }
+  },
+  {
+   "id": "wpkh-3",
+   "type": "wpkh",
+   "name": "hashtypbyte 0x21 -> 0x01 (samma signatur läst som legacy)",
+   "expect": "reject",
+   "psbt": "cHNidP8BAHQCAAAAAb4r11Gn37EBdMMjtrb9mU/wCLuImKI1M6eNJAhxq56TAQAAAAD9////AoDw+gIAAAAAFgAU6+aV33dB3ngYLMFI6eA8jX/agHtg7/oCAAAAABl2qRR4RoOIML5QbMv31YMGQI4NFmSQlIisAAAAAAABAN4CAAAAAbEFZj7hjyWqW/1hUyXAWPnXODW3IMC09Pbx3KNYT79mAAAAAGpHMEQCIDnoiSWQyPT42v2+Am0F3XF3UUhPa+StesGYsuvQphOhAiBOR40MvX7xZv/6YAxXtJoYEE4084W5xv8Q5seex5VulyEhA9nMEGq7Kv06lEy1A5j4IK7h657LPLaD/2YUg2Goscwn/f///wJUCBAkAQAAABl2qRSbIJCe0UuCnciglnGMvVyqzSGKVIisAOH1BQAAAAAWABS4raFr/M3Bho+wp0D04HAzR7fbpX0AAAABAR8A4fUFAAAAABYAFLitoWv8zcGGj7CnQPTgcDNHt9ulIgICV9iaK6HqRh7Isum7m8Y8IdGRuwGnVL2Dc0JpTPf3RkFHMEQCIAaz5+M+mfiij5epi1JVfMQykI8Qvui/T+DLcssayK7UAiA2Xg79gjRmrUIxV3h4Bas92meMm3p/xSJgG1oB9/mTLQEBAwQBAAAAIgYCV9iaK6HqRh7Isum7m8Y8IdGRuwGnVL2Dc0JpTPf3RkEYG1vZm1QAAIABAACAAAAAgAAAAAAAAAAAAAAiAgMyYy6b5oflPDl1Uy3m4XnD8sGpQmEhNDSOts8GuaA3+BgbW9mbLAAAgAEAAIAAAACAAQAAAAAAAAAA",
+   "knots": {
+    "finalize_complete": false,
+    "mempool_allowed": false,
+    "reject_reason": "finalizepsbt: inte complete"
+   }
+  },
+  {
+   "id": "wpkh-4",
+   "type": "wpkh",
+   "name": "en bit vänd i signaturens s",
+   "expect": "reject",
+   "psbt": "cHNidP8BAHQCAAAAAb4r11Gn37EBdMMjtrb9mU/wCLuImKI1M6eNJAhxq56TAQAAAAD9////AoDw+gIAAAAAFgAU6+aV33dB3ngYLMFI6eA8jX/agHtg7/oCAAAAABl2qRR4RoOIML5QbMv31YMGQI4NFmSQlIisAAAAAAABAN4CAAAAAbEFZj7hjyWqW/1hUyXAWPnXODW3IMC09Pbx3KNYT79mAAAAAGpHMEQCIDnoiSWQyPT42v2+Am0F3XF3UUhPa+StesGYsuvQphOhAiBOR40MvX7xZv/6YAxXtJoYEE4084W5xv8Q5seex5VulyEhA9nMEGq7Kv06lEy1A5j4IK7h657LPLaD/2YUg2Goscwn/f///wJUCBAkAQAAABl2qRSbIJCe0UuCnciglnGMvVyqzSGKVIisAOH1BQAAAAAWABS4raFr/M3Bho+wp0D04HAzR7fbpX0AAAABAR8A4fUFAAAAABYAFLitoWv8zcGGj7CnQPTgcDNHt9ulIgICV9iaK6HqRh7Isum7m8Y8IdGRuwGnVL2Dc0JpTPf3RkFHMEQCIAaz5+M+mfiij5epi1JVfMQykI8Qvui/T+DLcssayK7UAiA2Xg79gjRmrUIxV3h4Bas92meMm3p/xSJgG1oB9/mTLCEBAwQhAAAAIgYCV9iaK6HqRh7Isum7m8Y8IdGRuwGnVL2Dc0JpTPf3RkEYG1vZm1QAAIABAACAAAAAgAAAAAAAAAAAAAAiAgMyYy6b5oflPDl1Uy3m4XnD8sGpQmEhNDSOts8GuaA3+BgbW9mbLAAAgAEAAIAAAACAAQAAAAAAAAAA",
+   "knots": {
+    "finalize_complete": false,
+    "mempool_allowed": false,
+    "reject_reason": "finalizepsbt: inte complete"
+   }
+  },
+  {
+   "id": "wpkh-5",
+   "type": "wpkh",
+   "name": "finaliserad, äkta",
+   "expect": "accept",
+   "psbt": "cHNidP8BAHQCAAAAAb4r11Gn37EBdMMjtrb9mU/wCLuImKI1M6eNJAhxq56TAQAAAAD9////AoDw+gIAAAAAFgAU6+aV33dB3ngYLMFI6eA8jX/agHtg7/oCAAAAABl2qRR4RoOIML5QbMv31YMGQI4NFmSQlIisAAAAAAABAN4CAAAAAbEFZj7hjyWqW/1hUyXAWPnXODW3IMC09Pbx3KNYT79mAAAAAGpHMEQCIDnoiSWQyPT42v2+Am0F3XF3UUhPa+StesGYsuvQphOhAiBOR40MvX7xZv/6YAxXtJoYEE4084W5xv8Q5seex5VulyEhA9nMEGq7Kv06lEy1A5j4IK7h657LPLaD/2YUg2Goscwn/f///wJUCBAkAQAAABl2qRSbIJCe0UuCnciglnGMvVyqzSGKVIisAOH1BQAAAAAWABS4raFr/M3Bho+wp0D04HAzR7fbpX0AAAABAR8A4fUFAAAAABYAFLitoWv8zcGGj7CnQPTgcDNHt9ulAQhrAkcwRAIgBrPn4z6Z+KKPl6mLUlV8xDKQjxC+6L9P4MtyyxrIrtQCIDZeDv2CNGatQjFXeHgFqz3aZ4yben/FImAbWgH3+ZMtISECV9iaK6HqRh7Isum7m8Y8IdGRuwGnVL2Dc0JpTPf3RkEAACICAzJjLpvmh+U8OXVTLebhecPywalCYSE0NI62zwa5oDf4GBtb2ZssAACAAQAAgAAAAIABAAAAAAAAAAA=",
+   "knots": {
+    "finalize_complete": true,
+    "mempool_allowed": true,
+    "reject_reason": null
+   },
+   "tx_hex": "02000000000101be2bd751a7dfb10174c323b6b6fd994ff008bb8898a23533a78d240871ab9e930100000000fdffffff0280f0fa0200000000160014ebe695df7741de78182cc148e9e03c8d7fda807b60effa02000000001976a9147846838830be506ccbf7d58306408e0d1664909488ac02473044022006b3e7e33e99f8a28f97a98b52557cc432908f10bee8bf4fe0cb72cb1ac8aed40220365e0efd823466ad423157787805ab3dda678c9b7a7fc522601b5a01f7f9932d21210257d89a2ba1ea461ec8b2e9bb9bc63c21d191bb01a754bd837342694cf7f7464100000000"
+  },
+  {
+   "id": "wpkh-6",
+   "type": "wpkh",
+   "name": "finaliserad, output 0 en satoshi högre",
+   "expect": "reject",
+   "psbt": "cHNidP8BAHQCAAAAAb4r11Gn37EBdMMjtrb9mU/wCLuImKI1M6eNJAhxq56TAQAAAAD9////AoHw+gIAAAAAFgAU6+aV33dB3ngYLMFI6eA8jX/agHtg7/oCAAAAABl2qRR4RoOIML5QbMv31YMGQI4NFmSQlIisAAAAAAABAN4CAAAAAbEFZj7hjyWqW/1hUyXAWPnXODW3IMC09Pbx3KNYT79mAAAAAGpHMEQCIDnoiSWQyPT42v2+Am0F3XF3UUhPa+StesGYsuvQphOhAiBOR40MvX7xZv/6YAxXtJoYEE4084W5xv8Q5seex5VulyEhA9nMEGq7Kv06lEy1A5j4IK7h657LPLaD/2YUg2Goscwn/f///wJUCBAkAQAAABl2qRSbIJCe0UuCnciglnGMvVyqzSGKVIisAOH1BQAAAAAWABS4raFr/M3Bho+wp0D04HAzR7fbpX0AAAABAR8A4fUFAAAAABYAFLitoWv8zcGGj7CnQPTgcDNHt9ulAQhrAkcwRAIgBrPn4z6Z+KKPl6mLUlV8xDKQjxC+6L9P4MtyyxrIrtQCIDZeDv2CNGatQjFXeHgFqz3aZ4yben/FImAbWgH3+ZMtISECV9iaK6HqRh7Isum7m8Y8IdGRuwGnVL2Dc0JpTPf3RkEAACICAzJjLpvmh+U8OXVTLebhecPywalCYSE0NI62zwa5oDf4GBtb2ZssAACAAQAAgAAAAIABAAAAAAAAAAA=",
+   "knots": {
+    "finalize_complete": true,
+    "mempool_allowed": false,
+    "reject_reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)"
+   }
+  },
+  {
+   "id": "wpkh-7",
+   "type": "wpkh",
+   "name": "finaliserad, hashtypbyte 0x21 -> 0x01",
+   "expect": "reject",
+   "psbt": "cHNidP8BAHQCAAAAAb4r11Gn37EBdMMjtrb9mU/wCLuImKI1M6eNJAhxq56TAQAAAAD9////AoDw+gIAAAAAFgAU6+aV33dB3ngYLMFI6eA8jX/agHtg7/oCAAAAABl2qRR4RoOIML5QbMv31YMGQI4NFmSQlIisAAAAAAABAN4CAAAAAbEFZj7hjyWqW/1hUyXAWPnXODW3IMC09Pbx3KNYT79mAAAAAGpHMEQCIDnoiSWQyPT42v2+Am0F3XF3UUhPa+StesGYsuvQphOhAiBOR40MvX7xZv/6YAxXtJoYEE4084W5xv8Q5seex5VulyEhA9nMEGq7Kv06lEy1A5j4IK7h657LPLaD/2YUg2Goscwn/f///wJUCBAkAQAAABl2qRSbIJCe0UuCnciglnGMvVyqzSGKVIisAOH1BQAAAAAWABS4raFr/M3Bho+wp0D04HAzR7fbpX0AAAABAR8A4fUFAAAAABYAFLitoWv8zcGGj7CnQPTgcDNHt9ulAQhrAkcwRAIgBrPn4z6Z+KKPl6mLUlV8xDKQjxC+6L9P4MtyyxrIrtQCIDZeDv2CNGatQjFXeHgFqz3aZ4yben/FImAbWgH3+ZMtASECV9iaK6HqRh7Isum7m8Y8IdGRuwGnVL2Dc0JpTPf3RkEAACICAzJjLpvmh+U8OXVTLebhecPywalCYSE0NI62zwa5oDf4GBtb2ZssAACAAQAAgAAAAIABAAAAAAAAAAA=",
+   "knots": {
+    "finalize_complete": true,
+    "mempool_allowed": false,
+    "reject_reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)"
+   }
+  },
+  {
+   "id": "wpkh-8",
+   "type": "wpkh",
+   "name": "finaliserad, en bit vänd i signaturens s",
+   "expect": "reject",
+   "psbt": "cHNidP8BAHQCAAAAAb4r11Gn37EBdMMjtrb9mU/wCLuImKI1M6eNJAhxq56TAQAAAAD9////AoDw+gIAAAAAFgAU6+aV33dB3ngYLMFI6eA8jX/agHtg7/oCAAAAABl2qRR4RoOIML5QbMv31YMGQI4NFmSQlIisAAAAAAABAN4CAAAAAbEFZj7hjyWqW/1hUyXAWPnXODW3IMC09Pbx3KNYT79mAAAAAGpHMEQCIDnoiSWQyPT42v2+Am0F3XF3UUhPa+StesGYsuvQphOhAiBOR40MvX7xZv/6YAxXtJoYEE4084W5xv8Q5seex5VulyEhA9nMEGq7Kv06lEy1A5j4IK7h657LPLaD/2YUg2Goscwn/f///wJUCBAkAQAAABl2qRSbIJCe0UuCnciglnGMvVyqzSGKVIisAOH1BQAAAAAWABS4raFr/M3Bho+wp0D04HAzR7fbpX0AAAABAR8A4fUFAAAAABYAFLitoWv8zcGGj7CnQPTgcDNHt9ulAQhrAkcwRAIgBrPn4z6Z+KKPl6mLUlV8xDKQjxC+6L9P4MtyyxrIrtQCIDZeDv2CNGatQjFXeHgFqz3aZ4yben/FImAbWgH3+ZMsISECV9iaK6HqRh7Isum7m8Y8IdGRuwGnVL2Dc0JpTPf3RkEAACICAzJjLpvmh+U8OXVTLebhecPywalCYSE0NI62zwa5oDf4GBtb2ZssAACAAQAAgAAAAIABAAAAAAAAAAA=",
+   "knots": {
+    "finalize_complete": true,
+    "mempool_allowed": false,
+    "reject_reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)"
+   }
+  },
+  {
+   "id": "sh-wpkh-1",
+   "type": "sh-wpkh",
+   "name": "äkta, som Knots signerade den",
+   "expect": "accept",
+   "psbt": "cHNidP8BAHQCAAAAAfYFKd74vQpXdRQDmdQlqxpnGrlI42uPVQbOtNs+YDeQAQAAAAD9////AoDw+gIAAAAAFgAUO8I3husMdJQNIfLfTHsBdXE2VH4y7/oCAAAAABl2qRS+o8DePftT5A0DL9op/W0lboUl24isAAAAAAABAN8CAAAAAbYJvsGW4UVenU1ZIcFUuGnSPNPAUBY9MxEJmD5LwYCCAAAAAGpHMEQCIHnZAJ+xkZbf72rJFZZKxIqbPu0rJ74i7ZImhqnZ5OOnAiBPEqmtNIL4OTjVRD/9n3uOTF3BsdgeMrxJmJgSeMDW1iEhAthlJTyEdj6xVwUwxGe5vjny+wjbs6pSpgpJicLFAmZs/f///wLUNCQYAQAAABl2qRTnT5c3TqtIa7Fz2abvavK34MEXc4isAOH1BQAAAAAXqRTxIGtjXtsskYD4rtTjCc5YIb/dfYd/AAAAAQEgAOH1BQAAAAAXqRTxIGtjXtsskYD4rtTjCc5YIb/dfYciAgMBLI/lKjsiHqSSV8rYlpNl8fFQHDtkTy0eM2Gunw9aEUcwRAIgQqqqpjh/IyyROLk3iqSDgcyG941ujYuJKkh37ZdC8swCIFZHlyJtlrwu6oxHV3G2Yo3nhEZTrt+BnCyyDEfpDy7lIQEDBCEAAAABBBYAFG3+6qOJ/yrKqSt3uJd1awCRZ5xbIgYDASyP5So7Ih6kklfK2JaTZfHxUBw7ZE8tHjNhrp8PWhEYG1vZmzEAAIABAACAAAAAgAAAAAAAAAAAAAAiAgKtPo+30oEBF4yWDqn5t9TV1AlXyzni8Aj731O65c+TCxgbW9mbLAAAgAEAAIAAAACAAQAAAAIAAAAA",
+   "knots": {
+    "finalize_complete": true,
+    "mempool_allowed": true,
+    "reject_reason": null
+   },
+   "tx_hex": "02000000000101f60529def8bd0a5775140399d425ab1a671ab948e36b8f5506ceb4db3e60379001000000171600146dfeeaa389ff2acaa92b77b897756b0091679c5bfdffffff0280f0fa02000000001600143bc23786eb0c74940d21f2df4c7b01757136547e32effa02000000001976a914bea3c0de3dfb53e40d032fda29fd6d256e8525db88ac02473044022042aaaaa6387f232c9138b9378aa48381cc86f78d6e8d8b892a4877ed9742f2cc0220564797226d96bc2eea8c475771b6628de7844653aedf819c2cb20c47e90f2ee5212103012c8fe52a3b221ea49257cad8969365f1f1501c3b644f2d1e3361ae9f0f5a1100000000"
+  },
+  {
+   "id": "sh-wpkh-2",
+   "type": "sh-wpkh",
+   "name": "output 0 en satoshi högre",
+   "expect": "reject",
+   "psbt": "cHNidP8BAHQCAAAAAfYFKd74vQpXdRQDmdQlqxpnGrlI42uPVQbOtNs+YDeQAQAAAAD9////AoHw+gIAAAAAFgAUO8I3husMdJQNIfLfTHsBdXE2VH4y7/oCAAAAABl2qRS+o8DePftT5A0DL9op/W0lboUl24isAAAAAAABAN8CAAAAAbYJvsGW4UVenU1ZIcFUuGnSPNPAUBY9MxEJmD5LwYCCAAAAAGpHMEQCIHnZAJ+xkZbf72rJFZZKxIqbPu0rJ74i7ZImhqnZ5OOnAiBPEqmtNIL4OTjVRD/9n3uOTF3BsdgeMrxJmJgSeMDW1iEhAthlJTyEdj6xVwUwxGe5vjny+wjbs6pSpgpJicLFAmZs/f///wLUNCQYAQAAABl2qRTnT5c3TqtIa7Fz2abvavK34MEXc4isAOH1BQAAAAAXqRTxIGtjXtsskYD4rtTjCc5YIb/dfYd/AAAAAQEgAOH1BQAAAAAXqRTxIGtjXtsskYD4rtTjCc5YIb/dfYciAgMBLI/lKjsiHqSSV8rYlpNl8fFQHDtkTy0eM2Gunw9aEUcwRAIgQqqqpjh/IyyROLk3iqSDgcyG941ujYuJKkh37ZdC8swCIFZHlyJtlrwu6oxHV3G2Yo3nhEZTrt+BnCyyDEfpDy7lIQEDBCEAAAABBBYAFG3+6qOJ/yrKqSt3uJd1awCRZ5xbIgYDASyP5So7Ih6kklfK2JaTZfHxUBw7ZE8tHjNhrp8PWhEYG1vZmzEAAIABAACAAAAAgAAAAAAAAAAAAAAiAgKtPo+30oEBF4yWDqn5t9TV1AlXyzni8Aj731O65c+TCxgbW9mbLAAAgAEAAIAAAACAAQAAAAIAAAAA",
+   "knots": {
+    "finalize_complete": false,
+    "mempool_allowed": false,
+    "reject_reason": "finalizepsbt: inte complete"
+   }
+  },
+  {
+   "id": "sh-wpkh-3",
+   "type": "sh-wpkh",
+   "name": "hashtypbyte 0x21 -> 0x01 (samma signatur läst som legacy)",
+   "expect": "reject",
+   "psbt": "cHNidP8BAHQCAAAAAfYFKd74vQpXdRQDmdQlqxpnGrlI42uPVQbOtNs+YDeQAQAAAAD9////AoDw+gIAAAAAFgAUO8I3husMdJQNIfLfTHsBdXE2VH4y7/oCAAAAABl2qRS+o8DePftT5A0DL9op/W0lboUl24isAAAAAAABAN8CAAAAAbYJvsGW4UVenU1ZIcFUuGnSPNPAUBY9MxEJmD5LwYCCAAAAAGpHMEQCIHnZAJ+xkZbf72rJFZZKxIqbPu0rJ74i7ZImhqnZ5OOnAiBPEqmtNIL4OTjVRD/9n3uOTF3BsdgeMrxJmJgSeMDW1iEhAthlJTyEdj6xVwUwxGe5vjny+wjbs6pSpgpJicLFAmZs/f///wLUNCQYAQAAABl2qRTnT5c3TqtIa7Fz2abvavK34MEXc4isAOH1BQAAAAAXqRTxIGtjXtsskYD4rtTjCc5YIb/dfYd/AAAAAQEgAOH1BQAAAAAXqRTxIGtjXtsskYD4rtTjCc5YIb/dfYciAgMBLI/lKjsiHqSSV8rYlpNl8fFQHDtkTy0eM2Gunw9aEUcwRAIgQqqqpjh/IyyROLk3iqSDgcyG941ujYuJKkh37ZdC8swCIFZHlyJtlrwu6oxHV3G2Yo3nhEZTrt+BnCyyDEfpDy7lAQEDBAEAAAABBBYAFG3+6qOJ/yrKqSt3uJd1awCRZ5xbIgYDASyP5So7Ih6kklfK2JaTZfHxUBw7ZE8tHjNhrp8PWhEYG1vZmzEAAIABAACAAAAAgAAAAAAAAAAAAAAiAgKtPo+30oEBF4yWDqn5t9TV1AlXyzni8Aj731O65c+TCxgbW9mbLAAAgAEAAIAAAACAAQAAAAIAAAAA",
+   "knots": {
+    "finalize_complete": false,
+    "mempool_allowed": false,
+    "reject_reason": "finalizepsbt: inte complete"
+   }
+  },
+  {
+   "id": "sh-wpkh-4",
+   "type": "sh-wpkh",
+   "name": "en bit vänd i signaturens s",
+   "expect": "reject",
+   "psbt": "cHNidP8BAHQCAAAAAfYFKd74vQpXdRQDmdQlqxpnGrlI42uPVQbOtNs+YDeQAQAAAAD9////AoDw+gIAAAAAFgAUO8I3husMdJQNIfLfTHsBdXE2VH4y7/oCAAAAABl2qRS+o8DePftT5A0DL9op/W0lboUl24isAAAAAAABAN8CAAAAAbYJvsGW4UVenU1ZIcFUuGnSPNPAUBY9MxEJmD5LwYCCAAAAAGpHMEQCIHnZAJ+xkZbf72rJFZZKxIqbPu0rJ74i7ZImhqnZ5OOnAiBPEqmtNIL4OTjVRD/9n3uOTF3BsdgeMrxJmJgSeMDW1iEhAthlJTyEdj6xVwUwxGe5vjny+wjbs6pSpgpJicLFAmZs/f///wLUNCQYAQAAABl2qRTnT5c3TqtIa7Fz2abvavK34MEXc4isAOH1BQAAAAAXqRTxIGtjXtsskYD4rtTjCc5YIb/dfYd/AAAAAQEgAOH1BQAAAAAXqRTxIGtjXtsskYD4rtTjCc5YIb/dfYciAgMBLI/lKjsiHqSSV8rYlpNl8fFQHDtkTy0eM2Gunw9aEUcwRAIgQqqqpjh/IyyROLk3iqSDgcyG941ujYuJKkh37ZdC8swCIFZHlyJtlrwu6oxHV3G2Yo3nhEZTrt+BnCyyDEfpDy7kIQEDBCEAAAABBBYAFG3+6qOJ/yrKqSt3uJd1awCRZ5xbIgYDASyP5So7Ih6kklfK2JaTZfHxUBw7ZE8tHjNhrp8PWhEYG1vZmzEAAIABAACAAAAAgAAAAAAAAAAAAAAiAgKtPo+30oEBF4yWDqn5t9TV1AlXyzni8Aj731O65c+TCxgbW9mbLAAAgAEAAIAAAACAAQAAAAIAAAAA",
+   "knots": {
+    "finalize_complete": false,
+    "mempool_allowed": false,
+    "reject_reason": "finalizepsbt: inte complete"
+   }
+  },
+  {
+   "id": "sh-wpkh-5",
+   "type": "sh-wpkh",
+   "name": "finaliserad, äkta",
+   "expect": "accept",
+   "psbt": "cHNidP8BAHQCAAAAAfYFKd74vQpXdRQDmdQlqxpnGrlI42uPVQbOtNs+YDeQAQAAAAD9////AoDw+gIAAAAAFgAUO8I3husMdJQNIfLfTHsBdXE2VH4y7/oCAAAAABl2qRS+o8DePftT5A0DL9op/W0lboUl24isAAAAAAABAN8CAAAAAbYJvsGW4UVenU1ZIcFUuGnSPNPAUBY9MxEJmD5LwYCCAAAAAGpHMEQCIHnZAJ+xkZbf72rJFZZKxIqbPu0rJ74i7ZImhqnZ5OOnAiBPEqmtNIL4OTjVRD/9n3uOTF3BsdgeMrxJmJgSeMDW1iEhAthlJTyEdj6xVwUwxGe5vjny+wjbs6pSpgpJicLFAmZs/f///wLUNCQYAQAAABl2qRTnT5c3TqtIa7Fz2abvavK34MEXc4isAOH1BQAAAAAXqRTxIGtjXtsskYD4rtTjCc5YIb/dfYd/AAAAAQEgAOH1BQAAAAAXqRTxIGtjXtsskYD4rtTjCc5YIb/dfYcBBxcWABRt/uqjif8qyqkrd7iXdWsAkWecWwEIawJHMEQCIEKqqqY4fyMskTi5N4qkg4HMhveNbo2LiSpId+2XQvLMAiBWR5cibZa8LuqMR1dxtmKN54RGU67fgZwssgxH6Q8u5SEhAwEsj+UqOyIepJJXytiWk2Xx8VAcO2RPLR4zYa6fD1oRAAAiAgKtPo+30oEBF4yWDqn5t9TV1AlXyzni8Aj731O65c+TCxgbW9mbLAAAgAEAAIAAAACAAQAAAAIAAAAA",
+   "knots": {
+    "finalize_complete": true,
+    "mempool_allowed": true,
+    "reject_reason": null
+   },
+   "tx_hex": "02000000000101f60529def8bd0a5775140399d425ab1a671ab948e36b8f5506ceb4db3e60379001000000171600146dfeeaa389ff2acaa92b77b897756b0091679c5bfdffffff0280f0fa02000000001600143bc23786eb0c74940d21f2df4c7b01757136547e32effa02000000001976a914bea3c0de3dfb53e40d032fda29fd6d256e8525db88ac02473044022042aaaaa6387f232c9138b9378aa48381cc86f78d6e8d8b892a4877ed9742f2cc0220564797226d96bc2eea8c475771b6628de7844653aedf819c2cb20c47e90f2ee5212103012c8fe52a3b221ea49257cad8969365f1f1501c3b644f2d1e3361ae9f0f5a1100000000"
+  },
+  {
+   "id": "sh-wpkh-6",
+   "type": "sh-wpkh",
+   "name": "finaliserad, output 0 en satoshi högre",
+   "expect": "reject",
+   "psbt": "cHNidP8BAHQCAAAAAfYFKd74vQpXdRQDmdQlqxpnGrlI42uPVQbOtNs+YDeQAQAAAAD9////AoHw+gIAAAAAFgAUO8I3husMdJQNIfLfTHsBdXE2VH4y7/oCAAAAABl2qRS+o8DePftT5A0DL9op/W0lboUl24isAAAAAAABAN8CAAAAAbYJvsGW4UVenU1ZIcFUuGnSPNPAUBY9MxEJmD5LwYCCAAAAAGpHMEQCIHnZAJ+xkZbf72rJFZZKxIqbPu0rJ74i7ZImhqnZ5OOnAiBPEqmtNIL4OTjVRD/9n3uOTF3BsdgeMrxJmJgSeMDW1iEhAthlJTyEdj6xVwUwxGe5vjny+wjbs6pSpgpJicLFAmZs/f///wLUNCQYAQAAABl2qRTnT5c3TqtIa7Fz2abvavK34MEXc4isAOH1BQAAAAAXqRTxIGtjXtsskYD4rtTjCc5YIb/dfYd/AAAAAQEgAOH1BQAAAAAXqRTxIGtjXtsskYD4rtTjCc5YIb/dfYcBBxcWABRt/uqjif8qyqkrd7iXdWsAkWecWwEIawJHMEQCIEKqqqY4fyMskTi5N4qkg4HMhveNbo2LiSpId+2XQvLMAiBWR5cibZa8LuqMR1dxtmKN54RGU67fgZwssgxH6Q8u5SEhAwEsj+UqOyIepJJXytiWk2Xx8VAcO2RPLR4zYa6fD1oRAAAiAgKtPo+30oEBF4yWDqn5t9TV1AlXyzni8Aj731O65c+TCxgbW9mbLAAAgAEAAIAAAACAAQAAAAIAAAAA",
+   "knots": {
+    "finalize_complete": true,
+    "mempool_allowed": false,
+    "reject_reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)"
+   }
+  },
+  {
+   "id": "sh-wpkh-7",
+   "type": "sh-wpkh",
+   "name": "finaliserad, hashtypbyte 0x21 -> 0x01",
+   "expect": "reject",
+   "psbt": "cHNidP8BAHQCAAAAAfYFKd74vQpXdRQDmdQlqxpnGrlI42uPVQbOtNs+YDeQAQAAAAD9////AoDw+gIAAAAAFgAUO8I3husMdJQNIfLfTHsBdXE2VH4y7/oCAAAAABl2qRS+o8DePftT5A0DL9op/W0lboUl24isAAAAAAABAN8CAAAAAbYJvsGW4UVenU1ZIcFUuGnSPNPAUBY9MxEJmD5LwYCCAAAAAGpHMEQCIHnZAJ+xkZbf72rJFZZKxIqbPu0rJ74i7ZImhqnZ5OOnAiBPEqmtNIL4OTjVRD/9n3uOTF3BsdgeMrxJmJgSeMDW1iEhAthlJTyEdj6xVwUwxGe5vjny+wjbs6pSpgpJicLFAmZs/f///wLUNCQYAQAAABl2qRTnT5c3TqtIa7Fz2abvavK34MEXc4isAOH1BQAAAAAXqRTxIGtjXtsskYD4rtTjCc5YIb/dfYd/AAAAAQEgAOH1BQAAAAAXqRTxIGtjXtsskYD4rtTjCc5YIb/dfYcBBxcWABRt/uqjif8qyqkrd7iXdWsAkWecWwEIawJHMEQCIEKqqqY4fyMskTi5N4qkg4HMhveNbo2LiSpId+2XQvLMAiBWR5cibZa8LuqMR1dxtmKN54RGU67fgZwssgxH6Q8u5QEhAwEsj+UqOyIepJJXytiWk2Xx8VAcO2RPLR4zYa6fD1oRAAAiAgKtPo+30oEBF4yWDqn5t9TV1AlXyzni8Aj731O65c+TCxgbW9mbLAAAgAEAAIAAAACAAQAAAAIAAAAA",
+   "knots": {
+    "finalize_complete": true,
+    "mempool_allowed": false,
+    "reject_reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)"
+   }
+  },
+  {
+   "id": "sh-wpkh-8",
+   "type": "sh-wpkh",
+   "name": "finaliserad, en bit vänd i signaturens s",
+   "expect": "reject",
+   "psbt": "cHNidP8BAHQCAAAAAfYFKd74vQpXdRQDmdQlqxpnGrlI42uPVQbOtNs+YDeQAQAAAAD9////AoDw+gIAAAAAFgAUO8I3husMdJQNIfLfTHsBdXE2VH4y7/oCAAAAABl2qRS+o8DePftT5A0DL9op/W0lboUl24isAAAAAAABAN8CAAAAAbYJvsGW4UVenU1ZIcFUuGnSPNPAUBY9MxEJmD5LwYCCAAAAAGpHMEQCIHnZAJ+xkZbf72rJFZZKxIqbPu0rJ74i7ZImhqnZ5OOnAiBPEqmtNIL4OTjVRD/9n3uOTF3BsdgeMrxJmJgSeMDW1iEhAthlJTyEdj6xVwUwxGe5vjny+wjbs6pSpgpJicLFAmZs/f///wLUNCQYAQAAABl2qRTnT5c3TqtIa7Fz2abvavK34MEXc4isAOH1BQAAAAAXqRTxIGtjXtsskYD4rtTjCc5YIb/dfYd/AAAAAQEgAOH1BQAAAAAXqRTxIGtjXtsskYD4rtTjCc5YIb/dfYcBBxcWABRt/uqjif8qyqkrd7iXdWsAkWecWwEIawJHMEQCIEKqqqY4fyMskTi5N4qkg4HMhveNbo2LiSpId+2XQvLMAiBWR5cibZa8LuqMR1dxtmKN54RGU67fgZwssgxH6Q8u5CEhAwEsj+UqOyIepJJXytiWk2Xx8VAcO2RPLR4zYa6fD1oRAAAiAgKtPo+30oEBF4yWDqn5t9TV1AlXyzni8Aj731O65c+TCxgbW9mbLAAAgAEAAIAAAACAAQAAAAIAAAAA",
+   "knots": {
+    "finalize_complete": true,
+    "mempool_allowed": false,
+    "reject_reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)"
+   }
+  },
+  {
+   "id": "pkh-1",
+   "type": "pkh",
+   "name": "äkta, som Knots signerade den",
+   "expect": "accept",
+   "psbt": "cHNidP8BAHQCAAAAAbYJvsGW4UVenU1ZIcFUuGnSPNPAUBY9MxEJmD5LwYCCAQAAAAD9////AsTu+gIAAAAAGXapFNmIQU9fs2sjQ9xfEniBxSGg7GagiKyA8PoCAAAAABYAFBZ6CWs/y3TXSk1FfXpYVvW5Z3odAAAAAAABAOECAAAAAb4r11Gn37EBdMMjtrb9mU/wCLuImKI1M6eNJAhxq56TAAAAAGpHMEQCIE/RZ9Un3I/dEl+raXKKnw+hh/XRpAkrE9P4kQ+uYjlpAiBj4MbtTQTqUVcHVbR9mEYvm2gExjBHBR8KBcOZz5ziSSEhAwsIPFTXrUO4bosy57BH5EawcbkN939W/EGZv7OcvnmY/f///wKKHhoeAQAAABl2qRQIY+Ra/Op/bcBkeeuJx39jkfCkgYisAOH1BQAAAAAZdqkU4234zl9lv5IqR6zzfFvlbVnieJaIrH4AAAAiAgJ3w8kL2giFI69xM7baqqItu8XD3JxlKB7MQCrvpa/h4kcwRAIgDvEIv/zY10E/CKFXsyMRAkx/4z7Q3hdb2Ilcc8qU7osCIHIewS21H6L/7IgZFzVahMykr5Y/GxIzx+fSUhOMynhmIQEDBCEAAAAiBgJ3w8kL2giFI69xM7baqqItu8XD3JxlKB7MQCrvpa/h4hgbW9mbLAAAgAEAAIAAAACAAAAAAAAAAAAAIgID/T3nGXpCRmZm4UpAXxCx/j3k279fvgCcOEWABqysd5cYG1vZmywAAIABAACAAAAAgAEAAAABAAAAAAA=",
+   "knots": {
+    "finalize_complete": true,
+    "mempool_allowed": true,
+    "reject_reason": null
+   },
+   "tx_hex": "0200000001b609bec196e1455e9d4d5921c154b869d23cd3c050163d331109983e4bc18082010000006a47304402200ef108bffcd8d7413f08a157b32311024c7fe33ed0de175bd8895c73ca94ee8b0220721ec12db51fa2ffec881917355a84cca4af963f1b1233c7e7d252138cca786621210277c3c90bda088523af7133b6daaaa22dbbc5c3dc9c65281ecc402aefa5afe1e2fdffffff02c4eefa02000000001976a914d988414f5fb36b2343dc5f127881c521a0ec66a088ac80f0fa0200000000160014167a096b3fcb74d74a4d457d7a5856f5b9677a1d00000000"
+  },
+  {
+   "id": "pkh-2",
+   "type": "pkh",
+   "name": "output 0 en satoshi högre",
+   "expect": "reject",
+   "psbt": "cHNidP8BAHQCAAAAAbYJvsGW4UVenU1ZIcFUuGnSPNPAUBY9MxEJmD5LwYCCAQAAAAD9////AsXu+gIAAAAAGXapFNmIQU9fs2sjQ9xfEniBxSGg7GagiKyA8PoCAAAAABYAFBZ6CWs/y3TXSk1FfXpYVvW5Z3odAAAAAAABAOECAAAAAb4r11Gn37EBdMMjtrb9mU/wCLuImKI1M6eNJAhxq56TAAAAAGpHMEQCIE/RZ9Un3I/dEl+raXKKnw+hh/XRpAkrE9P4kQ+uYjlpAiBj4MbtTQTqUVcHVbR9mEYvm2gExjBHBR8KBcOZz5ziSSEhAwsIPFTXrUO4bosy57BH5EawcbkN939W/EGZv7OcvnmY/f///wKKHhoeAQAAABl2qRQIY+Ra/Op/bcBkeeuJx39jkfCkgYisAOH1BQAAAAAZdqkU4234zl9lv5IqR6zzfFvlbVnieJaIrH4AAAAiAgJ3w8kL2giFI69xM7baqqItu8XD3JxlKB7MQCrvpa/h4kcwRAIgDvEIv/zY10E/CKFXsyMRAkx/4z7Q3hdb2Ilcc8qU7osCIHIewS21H6L/7IgZFzVahMykr5Y/GxIzx+fSUhOMynhmIQEDBCEAAAAiBgJ3w8kL2giFI69xM7baqqItu8XD3JxlKB7MQCrvpa/h4hgbW9mbLAAAgAEAAIAAAACAAAAAAAAAAAAAIgID/T3nGXpCRmZm4UpAXxCx/j3k279fvgCcOEWABqysd5cYG1vZmywAAIABAACAAAAAgAEAAAABAAAAAAA=",
+   "knots": {
+    "finalize_complete": false,
+    "mempool_allowed": false,
+    "reject_reason": "finalizepsbt: inte complete"
+   }
+  },
+  {
+   "id": "pkh-3",
+   "type": "pkh",
+   "name": "hashtypbyte 0x21 -> 0x01 (samma signatur läst som legacy)",
+   "expect": "reject",
+   "psbt": "cHNidP8BAHQCAAAAAbYJvsGW4UVenU1ZIcFUuGnSPNPAUBY9MxEJmD5LwYCCAQAAAAD9////AsTu+gIAAAAAGXapFNmIQU9fs2sjQ9xfEniBxSGg7GagiKyA8PoCAAAAABYAFBZ6CWs/y3TXSk1FfXpYVvW5Z3odAAAAAAABAOECAAAAAb4r11Gn37EBdMMjtrb9mU/wCLuImKI1M6eNJAhxq56TAAAAAGpHMEQCIE/RZ9Un3I/dEl+raXKKnw+hh/XRpAkrE9P4kQ+uYjlpAiBj4MbtTQTqUVcHVbR9mEYvm2gExjBHBR8KBcOZz5ziSSEhAwsIPFTXrUO4bosy57BH5EawcbkN939W/EGZv7OcvnmY/f///wKKHhoeAQAAABl2qRQIY+Ra/Op/bcBkeeuJx39jkfCkgYisAOH1BQAAAAAZdqkU4234zl9lv5IqR6zzfFvlbVnieJaIrH4AAAAiAgJ3w8kL2giFI69xM7baqqItu8XD3JxlKB7MQCrvpa/h4kcwRAIgDvEIv/zY10E/CKFXsyMRAkx/4z7Q3hdb2Ilcc8qU7osCIHIewS21H6L/7IgZFzVahMykr5Y/GxIzx+fSUhOMynhmAQEDBAEAAAAiBgJ3w8kL2giFI69xM7baqqItu8XD3JxlKB7MQCrvpa/h4hgbW9mbLAAAgAEAAIAAAACAAAAAAAAAAAAAIgID/T3nGXpCRmZm4UpAXxCx/j3k279fvgCcOEWABqysd5cYG1vZmywAAIABAACAAAAAgAEAAAABAAAAAAA=",
+   "knots": {
+    "finalize_complete": false,
+    "mempool_allowed": false,
+    "reject_reason": "finalizepsbt: inte complete"
+   }
+  },
+  {
+   "id": "pkh-4",
+   "type": "pkh",
+   "name": "en bit vänd i signaturens s",
+   "expect": "reject",
+   "psbt": "cHNidP8BAHQCAAAAAbYJvsGW4UVenU1ZIcFUuGnSPNPAUBY9MxEJmD5LwYCCAQAAAAD9////AsTu+gIAAAAAGXapFNmIQU9fs2sjQ9xfEniBxSGg7GagiKyA8PoCAAAAABYAFBZ6CWs/y3TXSk1FfXpYVvW5Z3odAAAAAAABAOECAAAAAb4r11Gn37EBdMMjtrb9mU/wCLuImKI1M6eNJAhxq56TAAAAAGpHMEQCIE/RZ9Un3I/dEl+raXKKnw+hh/XRpAkrE9P4kQ+uYjlpAiBj4MbtTQTqUVcHVbR9mEYvm2gExjBHBR8KBcOZz5ziSSEhAwsIPFTXrUO4bosy57BH5EawcbkN939W/EGZv7OcvnmY/f///wKKHhoeAQAAABl2qRQIY+Ra/Op/bcBkeeuJx39jkfCkgYisAOH1BQAAAAAZdqkU4234zl9lv5IqR6zzfFvlbVnieJaIrH4AAAAiAgJ3w8kL2giFI69xM7baqqItu8XD3JxlKB7MQCrvpa/h4kcwRAIgDvEIv/zY10E/CKFXsyMRAkx/4z7Q3hdb2Ilcc8qU7osCIHIewS21H6L/7IgZFzVahMykr5Y/GxIzx+fSUhOMynhnIQEDBCEAAAAiBgJ3w8kL2giFI69xM7baqqItu8XD3JxlKB7MQCrvpa/h4hgbW9mbLAAAgAEAAIAAAACAAAAAAAAAAAAAIgID/T3nGXpCRmZm4UpAXxCx/j3k279fvgCcOEWABqysd5cYG1vZmywAAIABAACAAAAAgAEAAAABAAAAAAA=",
+   "knots": {
+    "finalize_complete": false,
+    "mempool_allowed": false,
+    "reject_reason": "finalizepsbt: inte complete"
+   }
+  },
+  {
+   "id": "pkh-5",
+   "type": "pkh",
+   "name": "finaliserad, äkta",
+   "expect": "accept",
+   "psbt": "cHNidP8BAHQCAAAAAbYJvsGW4UVenU1ZIcFUuGnSPNPAUBY9MxEJmD5LwYCCAQAAAAD9////AsTu+gIAAAAAGXapFNmIQU9fs2sjQ9xfEniBxSGg7GagiKyA8PoCAAAAABYAFBZ6CWs/y3TXSk1FfXpYVvW5Z3odAAAAAAABAOECAAAAAb4r11Gn37EBdMMjtrb9mU/wCLuImKI1M6eNJAhxq56TAAAAAGpHMEQCIE/RZ9Un3I/dEl+raXKKnw+hh/XRpAkrE9P4kQ+uYjlpAiBj4MbtTQTqUVcHVbR9mEYvm2gExjBHBR8KBcOZz5ziSSEhAwsIPFTXrUO4bosy57BH5EawcbkN939W/EGZv7OcvnmY/f///wKKHhoeAQAAABl2qRQIY+Ra/Op/bcBkeeuJx39jkfCkgYisAOH1BQAAAAAZdqkU4234zl9lv5IqR6zzfFvlbVnieJaIrH4AAAABB2pHMEQCIA7xCL/82NdBPwihV7MjEQJMf+M+0N4XW9iJXHPKlO6LAiByHsEttR+i/+yIGRc1WoTMpK+WPxsSM8fn0lITjMp4ZiEhAnfDyQvaCIUjr3Ezttqqoi27xcPcnGUoHsxAKu+lr+HiACICA/095xl6QkZmZuFKQF8Qsf495Nu/X74AnDhFgAasrHeXGBtb2ZssAACAAQAAgAAAAIABAAAAAQAAAAAA",
+   "knots": {
+    "finalize_complete": true,
+    "mempool_allowed": true,
+    "reject_reason": null
+   },
+   "tx_hex": "0200000001b609bec196e1455e9d4d5921c154b869d23cd3c050163d331109983e4bc18082010000006a47304402200ef108bffcd8d7413f08a157b32311024c7fe33ed0de175bd8895c73ca94ee8b0220721ec12db51fa2ffec881917355a84cca4af963f1b1233c7e7d252138cca786621210277c3c90bda088523af7133b6daaaa22dbbc5c3dc9c65281ecc402aefa5afe1e2fdffffff02c4eefa02000000001976a914d988414f5fb36b2343dc5f127881c521a0ec66a088ac80f0fa0200000000160014167a096b3fcb74d74a4d457d7a5856f5b9677a1d00000000"
+  },
+  {
+   "id": "pkh-6",
+   "type": "pkh",
+   "name": "finaliserad, output 0 en satoshi högre",
+   "expect": "reject",
+   "psbt": "cHNidP8BAHQCAAAAAbYJvsGW4UVenU1ZIcFUuGnSPNPAUBY9MxEJmD5LwYCCAQAAAAD9////AsXu+gIAAAAAGXapFNmIQU9fs2sjQ9xfEniBxSGg7GagiKyA8PoCAAAAABYAFBZ6CWs/y3TXSk1FfXpYVvW5Z3odAAAAAAABAOECAAAAAb4r11Gn37EBdMMjtrb9mU/wCLuImKI1M6eNJAhxq56TAAAAAGpHMEQCIE/RZ9Un3I/dEl+raXKKnw+hh/XRpAkrE9P4kQ+uYjlpAiBj4MbtTQTqUVcHVbR9mEYvm2gExjBHBR8KBcOZz5ziSSEhAwsIPFTXrUO4bosy57BH5EawcbkN939W/EGZv7OcvnmY/f///wKKHhoeAQAAABl2qRQIY+Ra/Op/bcBkeeuJx39jkfCkgYisAOH1BQAAAAAZdqkU4234zl9lv5IqR6zzfFvlbVnieJaIrH4AAAABB2pHMEQCIA7xCL/82NdBPwihV7MjEQJMf+M+0N4XW9iJXHPKlO6LAiByHsEttR+i/+yIGRc1WoTMpK+WPxsSM8fn0lITjMp4ZiEhAnfDyQvaCIUjr3Ezttqqoi27xcPcnGUoHsxAKu+lr+HiACICA/095xl6QkZmZuFKQF8Qsf495Nu/X74AnDhFgAasrHeXGBtb2ZssAACAAQAAgAAAAIABAAAAAQAAAAAA",
+   "knots": {
+    "finalize_complete": true,
+    "mempool_allowed": false,
+    "reject_reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)"
+   }
+  },
+  {
+   "id": "pkh-7",
+   "type": "pkh",
+   "name": "finaliserad, hashtypbyte 0x21 -> 0x01",
+   "expect": "reject",
+   "psbt": "cHNidP8BAHQCAAAAAbYJvsGW4UVenU1ZIcFUuGnSPNPAUBY9MxEJmD5LwYCCAQAAAAD9////AsTu+gIAAAAAGXapFNmIQU9fs2sjQ9xfEniBxSGg7GagiKyA8PoCAAAAABYAFBZ6CWs/y3TXSk1FfXpYVvW5Z3odAAAAAAABAOECAAAAAb4r11Gn37EBdMMjtrb9mU/wCLuImKI1M6eNJAhxq56TAAAAAGpHMEQCIE/RZ9Un3I/dEl+raXKKnw+hh/XRpAkrE9P4kQ+uYjlpAiBj4MbtTQTqUVcHVbR9mEYvm2gExjBHBR8KBcOZz5ziSSEhAwsIPFTXrUO4bosy57BH5EawcbkN939W/EGZv7OcvnmY/f///wKKHhoeAQAAABl2qRQIY+Ra/Op/bcBkeeuJx39jkfCkgYisAOH1BQAAAAAZdqkU4234zl9lv5IqR6zzfFvlbVnieJaIrH4AAAABB2pHMEQCIA7xCL/82NdBPwihV7MjEQJMf+M+0N4XW9iJXHPKlO6LAiByHsEttR+i/+yIGRc1WoTMpK+WPxsSM8fn0lITjMp4ZgEhAnfDyQvaCIUjr3Ezttqqoi27xcPcnGUoHsxAKu+lr+HiACICA/095xl6QkZmZuFKQF8Qsf495Nu/X74AnDhFgAasrHeXGBtb2ZssAACAAQAAgAAAAIABAAAAAQAAAAAA",
+   "knots": {
+    "finalize_complete": true,
+    "mempool_allowed": false,
+    "reject_reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)"
+   }
+  },
+  {
+   "id": "pkh-8",
+   "type": "pkh",
+   "name": "finaliserad, en bit vänd i signaturens s",
+   "expect": "reject",
+   "psbt": "cHNidP8BAHQCAAAAAbYJvsGW4UVenU1ZIcFUuGnSPNPAUBY9MxEJmD5LwYCCAQAAAAD9////AsTu+gIAAAAAGXapFNmIQU9fs2sjQ9xfEniBxSGg7GagiKyA8PoCAAAAABYAFBZ6CWs/y3TXSk1FfXpYVvW5Z3odAAAAAAABAOECAAAAAb4r11Gn37EBdMMjtrb9mU/wCLuImKI1M6eNJAhxq56TAAAAAGpHMEQCIE/RZ9Un3I/dEl+raXKKnw+hh/XRpAkrE9P4kQ+uYjlpAiBj4MbtTQTqUVcHVbR9mEYvm2gExjBHBR8KBcOZz5ziSSEhAwsIPFTXrUO4bosy57BH5EawcbkN939W/EGZv7OcvnmY/f///wKKHhoeAQAAABl2qRQIY+Ra/Op/bcBkeeuJx39jkfCkgYisAOH1BQAAAAAZdqkU4234zl9lv5IqR6zzfFvlbVnieJaIrH4AAAABB2pHMEQCIA7xCL/82NdBPwihV7MjEQJMf+M+0N4XW9iJXHPKlO6LAiByHsEttR+i/+yIGRc1WoTMpK+WPxsSM8fn0lITjMp4ZyEhAnfDyQvaCIUjr3Ezttqqoi27xcPcnGUoHsxAKu+lr+HiACICA/095xl6QkZmZuFKQF8Qsf495Nu/X74AnDhFgAasrHeXGBtb2ZssAACAAQAAgAAAAIABAAAAAQAAAAAA",
+   "knots": {
+    "finalize_complete": true,
+    "mempool_allowed": false,
+    "reject_reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)"
+   }
+  },
+  {
+   "id": "tr-1",
+   "type": "tr",
+   "name": "äkta, som Knots signerade den",
+   "expect": "accept",
+   "psbt": "cHNidP8BAHQCAAAAAU5EowYmCwo11t6Wx6NacDj8Io4SglvhnihI1j8E9mIUAAAAAAD9////AnTv+gIAAAAAGXapFPxU3p84zCxkOePTVJtSNnPPbEfSiKyA8PoCAAAAABYAFE57NJWp5P4WpMuble5cH/EXRxBrAAAAAAABASsA4fUFAAAAACJRIHUgjly6JqhMfixObBbqhds7XnlcA7zOxX4wsvuLM2XfAQMEIQAAAAETQeNuxGgS4lasvkYmPVckyigDMkAaiwra4S4lsDw6QUNzMoHMD3A+r+z2MCSXjxkI8TjJuDMKBh4zeQ2r/gGcAK4hIRal3rmsKyFUjqMWZ7fy6X7jEdG2o5ks1wMCYR0RpQUxjhkAG1vZm1YAAIABAACAAAAAgAAAAAAAAAAAARcgpd65rCshVI6jFme38ul+4xHRtqOZLNcDAmEdEaUFMY4AIgIC0LtJ4Qmc1utqrIlrR7GCcXynwycMFBDQLbqGYqmmpe4YG1vZmywAAIABAACAAAAAgAEAAAADAAAAAAA=",
+   "knots": {
+    "finalize_complete": true,
+    "mempool_allowed": true,
+    "reject_reason": null
+   },
+   "tx_hex": "020000000001014e44a306260b0a35d6de96c7a35a7038fc228e12825be19e2848d63f04f662140000000000fdffffff0274effa02000000001976a914fc54de9f38cc2c6439e3d3549b523673cf6c47d288ac80f0fa02000000001600144e7b3495a9e4fe16a4cb9b95ee5c1ff11747106b0141e36ec46812e256acbe46263d5724ca280332401a8b0adae12e25b03c3a4143733281cc0f703eafecf63024978f1908f138c9b8330a061e33790dabfe019c00ae2100000000"
+  },
+  {
+   "id": "tr-2",
+   "type": "tr",
+   "name": "output 0 en satoshi högre",
+   "expect": "reject",
+   "psbt": "cHNidP8BAHQCAAAAAU5EowYmCwo11t6Wx6NacDj8Io4SglvhnihI1j8E9mIUAAAAAAD9////AnXv+gIAAAAAGXapFPxU3p84zCxkOePTVJtSNnPPbEfSiKyA8PoCAAAAABYAFE57NJWp5P4WpMuble5cH/EXRxBrAAAAAAABASsA4fUFAAAAACJRIHUgjly6JqhMfixObBbqhds7XnlcA7zOxX4wsvuLM2XfAQMEIQAAAAETQeNuxGgS4lasvkYmPVckyigDMkAaiwra4S4lsDw6QUNzMoHMD3A+r+z2MCSXjxkI8TjJuDMKBh4zeQ2r/gGcAK4hIRal3rmsKyFUjqMWZ7fy6X7jEdG2o5ks1wMCYR0RpQUxjhkAG1vZm1YAAIABAACAAAAAgAAAAAAAAAAAARcgpd65rCshVI6jFme38ul+4xHRtqOZLNcDAmEdEaUFMY4AIgIC0LtJ4Qmc1utqrIlrR7GCcXynwycMFBDQLbqGYqmmpe4YG1vZmywAAIABAACAAAAAgAEAAAADAAAAAAA=",
+   "knots": {
+    "finalize_complete": false,
+    "mempool_allowed": false,
+    "reject_reason": "finalizepsbt: inte complete"
+   }
+  },
+  {
+   "id": "tr-3",
+   "type": "tr",
+   "name": "hashtypbyte 0x21 -> 0x01 (samma signatur läst som legacy)",
+   "expect": "reject",
+   "psbt": "cHNidP8BAHQCAAAAAU5EowYmCwo11t6Wx6NacDj8Io4SglvhnihI1j8E9mIUAAAAAAD9////AnTv+gIAAAAAGXapFPxU3p84zCxkOePTVJtSNnPPbEfSiKyA8PoCAAAAABYAFE57NJWp5P4WpMuble5cH/EXRxBrAAAAAAABASsA4fUFAAAAACJRIHUgjly6JqhMfixObBbqhds7XnlcA7zOxX4wsvuLM2XfAQMEAQAAAAETQeNuxGgS4lasvkYmPVckyigDMkAaiwra4S4lsDw6QUNzMoHMD3A+r+z2MCSXjxkI8TjJuDMKBh4zeQ2r/gGcAK4BIRal3rmsKyFUjqMWZ7fy6X7jEdG2o5ks1wMCYR0RpQUxjhkAG1vZm1YAAIABAACAAAAAgAAAAAAAAAAAARcgpd65rCshVI6jFme38ul+4xHRtqOZLNcDAmEdEaUFMY4AIgIC0LtJ4Qmc1utqrIlrR7GCcXynwycMFBDQLbqGYqmmpe4YG1vZmywAAIABAACAAAAAgAEAAAADAAAAAAA=",
+   "knots": {
+    "finalize_complete": false,
+    "mempool_allowed": false,
+    "reject_reason": "finalizepsbt: inte complete"
+   }
+  },
+  {
+   "id": "tr-4",
+   "type": "tr",
+   "name": "en bit vänd i signaturens s",
+   "expect": "reject",
+   "psbt": "cHNidP8BAHQCAAAAAU5EowYmCwo11t6Wx6NacDj8Io4SglvhnihI1j8E9mIUAAAAAAD9////AnTv+gIAAAAAGXapFPxU3p84zCxkOePTVJtSNnPPbEfSiKyA8PoCAAAAABYAFE57NJWp5P4WpMuble5cH/EXRxBrAAAAAAABASsA4fUFAAAAACJRIHUgjly6JqhMfixObBbqhds7XnlcA7zOxX4wsvuLM2XfAQMEIQAAAAETQeNuxGgS4lasvkYmPVckyigDMkAaiwra4S4lsDw6QUNzMoHMD3A+r+z2MCSXjxkI8TjJuDMKBh4zeQ2r/gGcAK8hIRal3rmsKyFUjqMWZ7fy6X7jEdG2o5ks1wMCYR0RpQUxjhkAG1vZm1YAAIABAACAAAAAgAAAAAAAAAAAARcgpd65rCshVI6jFme38ul+4xHRtqOZLNcDAmEdEaUFMY4AIgIC0LtJ4Qmc1utqrIlrR7GCcXynwycMFBDQLbqGYqmmpe4YG1vZmywAAIABAACAAAAAgAEAAAADAAAAAAA=",
+   "knots": {
+    "finalize_complete": false,
+    "mempool_allowed": false,
+    "reject_reason": "finalizepsbt: inte complete"
+   }
+  },
+  {
+   "id": "tr-5",
+   "type": "tr",
+   "name": "finaliserad, äkta",
+   "expect": "accept",
+   "psbt": "cHNidP8BAHQCAAAAAU5EowYmCwo11t6Wx6NacDj8Io4SglvhnihI1j8E9mIUAAAAAAD9////AnTv+gIAAAAAGXapFPxU3p84zCxkOePTVJtSNnPPbEfSiKyA8PoCAAAAABYAFE57NJWp5P4WpMuble5cH/EXRxBrAAAAAAABASsA4fUFAAAAACJRIHUgjly6JqhMfixObBbqhds7XnlcA7zOxX4wsvuLM2XfAQhDAUHjbsRoEuJWrL5GJj1XJMooAzJAGosK2uEuJbA8OkFDczKBzA9wPq/s9jAkl48ZCPE4ybgzCgYeM3kNq/4BnACuIQAiAgLQu0nhCZzW62qsiWtHsYJxfKfDJwwUENAtuoZiqaal7hgbW9mbLAAAgAEAAIAAAACAAQAAAAMAAAAAAA==",
+   "knots": {
+    "finalize_complete": true,
+    "mempool_allowed": true,
+    "reject_reason": null
+   },
+   "tx_hex": "020000000001014e44a306260b0a35d6de96c7a35a7038fc228e12825be19e2848d63f04f662140000000000fdffffff0274effa02000000001976a914fc54de9f38cc2c6439e3d3549b523673cf6c47d288ac80f0fa02000000001600144e7b3495a9e4fe16a4cb9b95ee5c1ff11747106b0141e36ec46812e256acbe46263d5724ca280332401a8b0adae12e25b03c3a4143733281cc0f703eafecf63024978f1908f138c9b8330a061e33790dabfe019c00ae2100000000"
+  },
+  {
+   "id": "tr-6",
+   "type": "tr",
+   "name": "finaliserad, output 0 en satoshi högre",
+   "expect": "reject",
+   "psbt": "cHNidP8BAHQCAAAAAU5EowYmCwo11t6Wx6NacDj8Io4SglvhnihI1j8E9mIUAAAAAAD9////AnXv+gIAAAAAGXapFPxU3p84zCxkOePTVJtSNnPPbEfSiKyA8PoCAAAAABYAFE57NJWp5P4WpMuble5cH/EXRxBrAAAAAAABASsA4fUFAAAAACJRIHUgjly6JqhMfixObBbqhds7XnlcA7zOxX4wsvuLM2XfAQhDAUHjbsRoEuJWrL5GJj1XJMooAzJAGosK2uEuJbA8OkFDczKBzA9wPq/s9jAkl48ZCPE4ybgzCgYeM3kNq/4BnACuIQAiAgLQu0nhCZzW62qsiWtHsYJxfKfDJwwUENAtuoZiqaal7hgbW9mbLAAAgAEAAIAAAACAAQAAAAMAAAAAAA==",
+   "knots": {
+    "finalize_complete": false,
+    "mempool_allowed": false,
+    "reject_reason": "finalizepsbt: inte complete"
+   }
+  },
+  {
+   "id": "tr-7",
+   "type": "tr",
+   "name": "finaliserad, hashtypbyte 0x21 -> 0x01",
+   "expect": "reject",
+   "psbt": "cHNidP8BAHQCAAAAAU5EowYmCwo11t6Wx6NacDj8Io4SglvhnihI1j8E9mIUAAAAAAD9////AnTv+gIAAAAAGXapFPxU3p84zCxkOePTVJtSNnPPbEfSiKyA8PoCAAAAABYAFE57NJWp5P4WpMuble5cH/EXRxBrAAAAAAABASsA4fUFAAAAACJRIHUgjly6JqhMfixObBbqhds7XnlcA7zOxX4wsvuLM2XfAQhDAUHjbsRoEuJWrL5GJj1XJMooAzJAGosK2uEuJbA8OkFDczKBzA9wPq/s9jAkl48ZCPE4ybgzCgYeM3kNq/4BnACuAQAiAgLQu0nhCZzW62qsiWtHsYJxfKfDJwwUENAtuoZiqaal7hgbW9mbLAAAgAEAAIAAAACAAQAAAAMAAAAAAA==",
+   "knots": {
+    "finalize_complete": false,
+    "mempool_allowed": false,
+    "reject_reason": "finalizepsbt: inte complete"
+   }
+  },
+  {
+   "id": "tr-8",
+   "type": "tr",
+   "name": "finaliserad, en bit vänd i signaturens s",
+   "expect": "reject",
+   "psbt": "cHNidP8BAHQCAAAAAU5EowYmCwo11t6Wx6NacDj8Io4SglvhnihI1j8E9mIUAAAAAAD9////AnTv+gIAAAAAGXapFPxU3p84zCxkOePTVJtSNnPPbEfSiKyA8PoCAAAAABYAFE57NJWp5P4WpMuble5cH/EXRxBrAAAAAAABASsA4fUFAAAAACJRIHUgjly6JqhMfixObBbqhds7XnlcA7zOxX4wsvuLM2XfAQhDAUHjbsRoEuJWrL5GJj1XJMooAzJAGosK2uEuJbA8OkFDczKBzA9wPq/s9jAkl48ZCPE4ybgzCgYeM3kNq/4BnACvIQAiAgLQu0nhCZzW62qsiWtHsYJxfKfDJwwUENAtuoZiqaal7hgbW9mbLAAAgAEAAIAAAACAAQAAAAMAAAAAAA==",
+   "knots": {
+    "finalize_complete": false,
+    "mempool_allowed": false,
+    "reject_reason": "finalizepsbt: inte complete"
+   }
+  }
+ ]
+}

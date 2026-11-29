@@ -39,9 +39,13 @@ use std::fmt::Display;
 use std::sync::{Arc, Mutex};
 
 use crate::{impl_from_core_type, impl_into_core_type};
+#[cfg(feature = "esplora")]
 use bdk_esplora::esplora_client::api::MerkleProof as BdkMerkleProof;
+#[cfg(feature = "esplora")]
 use bdk_esplora::esplora_client::api::OutputStatus as BdkOutputStatus;
+#[cfg(feature = "esplora")]
 use bdk_esplora::esplora_client::api::Tx as BdkTx;
+#[cfg(feature = "esplora")]
 use bdk_esplora::esplora_client::api::TxStatus as BdkTxStatus;
 
 pub(crate) type KeychainKind = bdk_wallet::KeychainKind;
@@ -889,6 +893,7 @@ impl From<SignOptions> for BdkSignOptions {
 }
 
 /// Transaction confirmation metadata.
+#[cfg(feature = "esplora")]
 #[derive(uniffi::Record, Debug)]
 pub struct TxStatus {
     /// Is the transaction in a block.
@@ -901,6 +906,7 @@ pub struct TxStatus {
     pub block_time: Option<u64>,
 }
 
+#[cfg(feature = "esplora")]
 impl From<BdkTxStatus> for TxStatus {
     fn from(status: BdkTxStatus) -> Self {
         TxStatus {
@@ -912,6 +918,7 @@ impl From<BdkTxStatus> for TxStatus {
     }
 }
 
+#[cfg(feature = "esplora")]
 #[derive(uniffi::Record, Debug)]
 pub struct MerkleProof {
     pub block_height: u32,
@@ -919,6 +926,7 @@ pub struct MerkleProof {
     pub pos: u64,
 }
 
+#[cfg(feature = "esplora")]
 impl From<BdkMerkleProof> for MerkleProof {
     fn from(proof: BdkMerkleProof) -> Self {
         MerkleProof {
@@ -933,6 +941,7 @@ impl From<BdkMerkleProof> for MerkleProof {
     }
 }
 
+#[cfg(feature = "esplora")]
 #[derive(uniffi::Record, Debug)]
 pub struct OutputStatus {
     pub spent: bool,
@@ -941,6 +950,7 @@ pub struct OutputStatus {
     pub status: Option<TxStatus>,
 }
 
+#[cfg(feature = "esplora")]
 impl From<BdkOutputStatus> for OutputStatus {
     fn from(status: BdkOutputStatus) -> Self {
         OutputStatus {
@@ -953,6 +963,7 @@ impl From<BdkOutputStatus> for OutputStatus {
 }
 
 /// Bitcoin transaction metadata.
+#[cfg(feature = "esplora")]
 #[derive(Debug, uniffi::Record)]
 pub struct Tx {
     /// The transaction identifier.
@@ -971,6 +982,7 @@ pub struct Tx {
     pub status: TxStatus,
 }
 
+#[cfg(feature = "esplora")]
 impl From<BdkTx> for Tx {
     fn from(tx: BdkTx) -> Self {
         Self {

@@ -1,4 +1,6 @@
-use crate::bitcoin::{Amount, BlockHash, FeeRate, Network, NetworkKind};
+use crate::bitcoin::{
+    Amount, BlockHash, FeeRate, Network, NetworkKind, OutPoint, Psbt, Script, Txid,
+};
 use crate::descriptor::Descriptor;
 use crate::error::{CreateTxError, LoadWithPersistError};
 use crate::signer::SignersContainer;
@@ -7,9 +9,14 @@ use crate::tx_builder::{BumpFeeTxBuilder, TxBuilder};
 use crate::types::{UnconfirmedTx, Update};
 use crate::wallet::{CreateParams, LoadParams, Wallet};
 
+use bdk_wallet::bitcoin::hashes::Hash;
 use bdk_wallet::bitcoin::Amount as BdkAmount;
 use bdk_wallet::bitcoin::Transaction as BdkTransaction;
-use bdk_wallet::bitcoin::{absolute, transaction, TxOut as BdkTxOut};
+use bdk_wallet::bitcoin::{
+    absolute, transaction, BlockHash as BdkBlockHash, OutPoint as BdkOutPoint,
+    ScriptBuf as BdkScriptBuf, TxIn as BdkTxIn, TxOut as BdkTxOut, Txid as BdkTxid, WPubkeyHash,
+};
+use bdk_wallet::chain::{BlockId, ConfirmationBlockTime};
 use bdk_wallet::KeychainKind;
 
 use std::sync::Arc;
@@ -498,4 +505,182 @@ fn test_load_from_two_path_descriptor_with_params() {
         }
         error => panic!("expected InvalidChangeSet error, got {:?}", error),
     }
+}
+
+/// A wallet with two coins confirmed at height 500, tip 1000: a plain 50 000 sat output and
+/// a 1 000 000 sat coinbase output. BDK counts the coinbase as mature (100 blocks); a chain
+/// with a longer maturity, such as Bitcoin BLAKE2b's 6 480, does not, so the caller must be
+/// able to keep it out of a fee bump.
+fn wallet_with_plain_and_coinbase_coin() -> (Arc<Wallet>, OutPoint, OutPoint) {
+    let wallet = Wallet::new(
+        external_descriptor(),
+        internal_descriptor(),
+        Network::Regtest,
+        Arc::new(Persister::new_in_memory().unwrap()),
+        25,
+    )
+    .unwrap();
+    let script = wallet
+        .reveal_next_address(KeychainKind::External)
+        .address
+        .script_pubkey()
+        .0
+        .clone();
+    let output = |value| BdkTxOut {
+        value: BdkAmount::from_sat(value),
+        script_pubkey: script.clone(),
+    };
+    let plain = BdkTransaction {
+        version: transaction::Version::TWO,
+        lock_time: absolute::LockTime::ZERO,
+        input: vec![BdkTxIn {
+            previous_output: BdkOutPoint {
+                txid: BdkTxid::from_byte_array([1; 32]),
+                vout: 0,
+            },
+            ..Default::default()
+        }],
+        output: vec![output(50_000)],
+    };
+    let coinbase = BdkTransaction {
+        version: transaction::Version::TWO,
+        lock_time: absolute::LockTime::ZERO,
+        input: vec![BdkTxIn {
+            previous_output: BdkOutPoint::null(),
+            ..Default::default()
+        }],
+        output: vec![output(1_000_000)],
+    };
+    assert!(coinbase.is_coinbase());
+    let block = |height: u32| BlockId {
+        height,
+        hash: BdkBlockHash::from_byte_array([height as u8; 32]),
+    };
+    let tip = wallet
+        .get_wallet()
+        .latest_checkpoint()
+        .push(block(500))
+        .unwrap()
+        .push(block(1000))
+        .unwrap();
+    let mut update = bdk_wallet::Update::default();
+    update.last_active_indices.insert(KeychainKind::External, 0);
+    update.chain = Some(tip);
+    for tx in [&plain, &coinbase] {
+        update.tx_update.txs.push(Arc::new(tx.clone()));
+        update.tx_update.anchors.insert((
+            ConfirmationBlockTime {
+                block_id: block(500),
+                confirmation_time: 1,
+            },
+            tx.compute_txid(),
+        ));
+    }
+    wallet.apply_update(Arc::new(Update(update))).unwrap();
+    let plain = BdkOutPoint {
+        txid: plain.compute_txid(),
+        vout: 0,
+    };
+    let coinbase = BdkOutPoint {
+        txid: coinbase.compute_txid(),
+        vout: 0,
+    };
+    (Arc::new(wallet), plain.into(), coinbase.into())
+}
+
+/// Someone else's address.
+fn foreign_script() -> Script {
+    Script(BdkScriptBuf::new_p2wpkh(&WPubkeyHash::from_byte_array(
+        [7; 20],
+    )))
+}
+
+fn sat_per_vb(rate: u64) -> Arc<FeeRate> {
+    Arc::new(FeeRate::from_sat_per_vb(rate).unwrap())
+}
+
+/// Adds the signed-and-sent transaction to the wallet as seen in the mempool.
+fn sent(wallet: &Wallet, psbt: &Psbt) -> Arc<Txid> {
+    let tx = psbt.extract_tx_unchecked_fee_rate();
+    wallet.apply_unconfirmed_txs(vec![UnconfirmedTx {
+        tx: tx.clone(),
+        last_seen: 2,
+    }]);
+    tx.compute_txid()
+}
+
+/// Coin selection reports a shortfall as either error.
+fn short_of_funds(result: &Result<Arc<Psbt>, CreateTxError>) -> bool {
+    matches!(
+        result,
+        Err(CreateTxError::InsufficientFunds { .. }) | Err(CreateTxError::CoinSelection { .. })
+    )
+}
+
+fn spends(psbt: &Psbt, outpoint: &OutPoint) -> bool {
+    let wanted: BdkOutPoint = outpoint.clone().into();
+    psbt.extract_tx_unchecked_fee_rate()
+        .input()
+        .iter()
+        .any(|i| BdkOutPoint::from(i.previous_output.clone()) == wanted)
+}
+
+#[test]
+fn test_bump_fee_never_adds_an_unspendable_coin() {
+    let (wallet, plain, coinbase) = wallet_with_plain_and_coinbase_coin();
+    let original = TxBuilder::new()
+        .add_recipient(&foreign_script(), Arc::new(Amount::from_sat(45_000)))
+        .unspendable(vec![coinbase.clone()])
+        .fee_rate(&sat_per_vb(1))
+        .finish(&wallet)
+        .unwrap();
+    assert!(spends(&original, &plain) && !spends(&original, &coinbase));
+    let txid = sent(&wallet, &original);
+
+    // The change cannot pay 100 sat/vB, so BDK adds a coin, and left alone it takes the coinbase.
+    let unguarded = BumpFeeTxBuilder::new(txid.clone(), sat_per_vb(100))
+        .finish(&wallet)
+        .unwrap();
+    assert!(spends(&unguarded, &coinbase));
+
+    let guarded = BumpFeeTxBuilder::new(txid, sat_per_vb(100))
+        .unspendable(vec![coinbase.clone()])
+        .finish(&wallet);
+    assert!(short_of_funds(&guarded));
+}
+
+#[test]
+fn test_bump_fee_of_a_sweep_takes_the_fee_from_the_recipient() {
+    let (wallet, plain, coinbase) = wallet_with_plain_and_coinbase_coin();
+    let original = TxBuilder::new()
+        .drain_wallet()
+        .drain_to(&foreign_script())
+        .unspendable(vec![coinbase.clone()])
+        .fee_rate(&sat_per_vb(1))
+        .finish(&wallet)
+        .unwrap();
+    let original_fee = original.fee().unwrap();
+    assert_eq!(original.extract_tx_unchecked_fee_rate().output().len(), 1);
+    let txid = sent(&wallet, &original);
+
+    // No change to take the fee from, and the only other coin is unspendable.
+    let keeping_the_amount = BumpFeeTxBuilder::new(txid.clone(), sat_per_vb(5))
+        .unspendable(vec![coinbase.clone()])
+        .finish(&wallet);
+    assert!(short_of_funds(&keeping_the_amount));
+
+    let bump = BumpFeeTxBuilder::new(txid, sat_per_vb(5))
+        .set_recipients(vec![])
+        .drain_to(&foreign_script())
+        .unspendable(vec![coinbase.clone()])
+        .finish(&wallet)
+        .unwrap();
+    let tx = bump.extract_tx_unchecked_fee_rate();
+    let fee = bump.fee().unwrap();
+    assert!(spends(&bump, &plain) && !spends(&bump, &coinbase));
+    assert_eq!(tx.input().len(), 1);
+    assert_eq!(tx.output().len(), 1);
+    assert_eq!(tx.output()[0].script_pubkey.0, foreign_script().0);
+    assert_eq!(tx.output()[0].value.to_sat() + fee, 50_000);
+    assert!(fee > original_fee);
 }

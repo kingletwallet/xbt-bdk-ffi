@@ -1476,6 +1476,19 @@ impl Psbt {
         Arc::new(tx.into())
     }
 
+    /// Extracts the `Transaction` after running miniscript's interpreter on every input's final
+    /// script sig and witness, including inputs that were already finalized before `finalize`.
+    ///
+    /// #### Errors
+    ///
+    /// An input whose script or signatures do not verify gives `InputError`.
+    pub fn extract_tx_verified(&self) -> Result<Arc<Transaction>, PsbtFinalizeError> {
+        let secp = Secp256k1::verification_only();
+        let psbt = self.0.lock().unwrap();
+        let tx: BdkTransaction = PsbtExt::extract(&*psbt, &secp)?;
+        Ok(Arc::new(tx.into()))
+    }
+
     /// Calculates transaction fee.
     ///
     /// 'Fee' being the amount that will be paid for mining a transaction with the current inputs
