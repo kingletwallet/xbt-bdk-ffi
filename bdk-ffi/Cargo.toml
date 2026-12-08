@@ -58,5 +58,6 @@ strip = "debuginfo" # Partially strip symbols from binary
 bitcoin = { git = "https://github.com/kingletwallet/xbt-rust-bitcoin", rev = "23b96530b3469562f505ba6cad44972ca9f1882f" }
 # Interpreter verifies unified sighash signatures.
 miniscript = { git = "https://github.com/kingletwallet/xbt-rust-miniscript", rev = "d3a127551750338e31680426b8184ea92099852a" }
-# Adds ConfigBuilder::ca_certificate (TLS pinning to a private CA), and links only ring.
-electrum-client = { git = "https://github.com/kingletwallet/xbt-rust-electrum-client", rev = "21fe2edc3a755bad692fa493a5bada6e1c7f4230" }
+# Adds ConfigBuilder::ca_certificate (TLS pinning to a private CA), links only ring, and
+# tries the next address when a TLS handshake is refused.
+electrum-client = { git = "https://github.com/kingletwallet/xbt-rust-electrum-client", rev = "f9544efecd463eb199f46c39c020e20ed59eb95c" }
