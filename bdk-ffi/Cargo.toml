@@ -59,5 +59,5 @@ bitcoin = { git = "https://github.com/kingletwallet/xbt-rust-bitcoin", rev = "23
 # Interpreter verifies unified sighash signatures.
 miniscript = { git = "https://github.com/kingletwallet/xbt-rust-miniscript", rev = "d3a127551750338e31680426b8184ea92099852a" }
 # Adds ConfigBuilder::ca_certificate (TLS pinning to a private CA), links only ring, and
-# tries the next address when a TLS handshake is refused, with the review fixes of 22 Dec, moving on only when an address has no TLS.
-electrum-client = { git = "https://github.com/kingletwallet/xbt-rust-electrum-client", rev = "d852bee149d5ee2c9c5e154b4bd5033c96487e76" }
+# tries the next address when a TLS handshake is refused, with the review fixes of 22 and 26 Dec.
+electrum-client = { git = "https://github.com/kingletwallet/xbt-rust-electrum-client", rev = "bce3d63d156a2c3b92a5c41154c5362889efc1bb" }
