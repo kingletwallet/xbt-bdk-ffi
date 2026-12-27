@@ -479,7 +479,7 @@ checksum = "c8d4a3bb8b1e0c1050499d1815f5ab16d04f0959b233085fb31653fbfc9d98f9"
 [[package]]
 name = "electrum-client"
 version = "0.25.0"
-source = "git+https://github.com/kingletwallet/xbt-rust-electrum-client?rev=bce3d63d156a2c3b92a5c41154c5362889efc1bb#bce3d63d156a2c3b92a5c41154c5362889efc1bb"
+source = "git+https://github.com/kingletwallet/xbt-rust-electrum-client?rev=8fd392d1014e2f10f6f4d238d7e30aa647487e27#8fd392d1014e2f10f6f4d238d7e30aa647487e27"
 dependencies = [
  "bitcoin",
  "byteorder",
